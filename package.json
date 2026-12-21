@@ -8,6 +8,7 @@
     "dev:docs": "npm run dev --workspace docs",
     "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && npm run build --workspace docs",
     "preview": "vite preview",
+    "deploy": "node scripts/deploy.mjs",
     "typecheck": "tsc --noEmit",
     "dev:site": "vite"
   },

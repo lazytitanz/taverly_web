@@ -1,0 +1,75 @@
+# Caddy config for taverly.dev, installed on the server at /etc/caddy/Caddyfile.
+# Caddy gets and renews the HTTPS certificates itself.
+# After changing this file, apply it with: npm run deploy -- --caddy
+
+{
+	# The http:// block below does the HTTP-to-HTTPS redirects instead, without the Server header.
+	auto_https disable_redirects
+}
+
+# Caddy names itself in a "Server" header (no version). Every block below removes it.
+(no_server_header) {
+	header -Server
+}
+
+# All plain-HTTP requests, including ones to the bare IP, go to the HTTPS site.
+# Certificate renewals still work: Caddy answers its own challenge requests before this runs.
+http:// {
+	import no_server_header
+	redir https://taverly.dev{uri} permanent
+}
+
+www.taverly.dev {
+	import no_server_header
+	redir https://taverly.dev{uri} permanent
+}
+
+taverly.dev {
+	# Each deploy goes into /var/www/taverly/releases/<id>, and "current" points at the live one.
+	root * /var/www/taverly/current
+	encode zstd gzip
+
+	log {
+		output file /var/log/caddy/taverly.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+	}
+
+	# The same rules as public/_headers, which only Cloudflare Pages and Netlify read.
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Strict-Transport-Security "max-age=31536000"
+	}
+	import no_server_header
+
+	# Built files have a content hash in their names, so they never change.
+	@hashed path /assets/* /docs/_astro/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	# Everything else keeps its address between releases, so browsers check for updates each time.
+	@unhashed not path /assets/* /docs/_astro/*
+	header @unhashed Cache-Control "public, max-age=0, must-revalidate"
+
+	# Host-specific config files from public/ are not served.
+	@hidden path /_headers
+	error @hidden 404
+
+	file_server
+
+	# Missing pages get the matching 404 page, with a real 404 status.
+	handle_errors 404 {
+		import no_server_header
+		@docs path /docs/*
+		rewrite @docs /docs/404.html
+		rewrite * /404.html
+		file_server
+	}
+
+	# Any other error status keeps Caddy's plain response, minus the header.
+	handle_errors {
+		import no_server_header
+	}
+}
