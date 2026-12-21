@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#181818" />
+    <script>
+      // Sets the theme before CSS loads so the first paint is right. Kept in step with src/lib/theme.ts and 404.html.
+      (function () {
+        var choice = null;
+        try {
+          choice = localStorage.getItem('taverly.theme');
+        } catch (e) {}
+        var chrome = { light: '#F3F3F3', dark: '#181818', midnight: '#040404' };
+        var theme = choice === 'light' || choice === 'dark' || choice === 'midnight' ? choice : 'dark';
+        var root = document.documentElement;
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+        document.querySelector('meta[name="theme-color"]').content = chrome[theme];
+      })();
+    </script>
+
+    <title>Taverly: one desktop workspace for Claude, Codex and Grok</title>
+    <meta
+      name="description"
+      content="One desktop workspace for Claude, Codex, Grok Build and Google Antigravity. Delegate across agents, review every change, and keep your work on your machine."
+    />
+    <link rel="canonical" href="https://taverly.dev/" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/src/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Taverly" />
+    <meta property="og:url" content="https://taverly.dev/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Taverly: one workspace for Claude, Codex, Grok and beyond" />
+    <meta
+      property="og:description"
+      content="Run your coding agents side by side, delegate across providers and review every change in one desktop app. Coming soon to Windows."
+    />
+    <meta property="og:image" content="https://taverly.dev/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Taverly desktop app beside the headline: one workspace for Claude, Codex, Grok and beyond." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Taverly: one workspace for Claude, Codex, Grok and beyond" />
+    <meta
+      name="twitter:description"
+      content="Run your coding agents side by side, delegate across providers and review every change in one desktop app. Coming soon to Windows."
+    />
+    <meta name="twitter:image" content="https://taverly.dev/og-image.png" />
+    <meta name="twitter:image:alt" content="The Taverly desktop app beside the headline: one workspace for Claude, Codex, Grok and beyond." />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://taverly.dev/#website",
+            "name": "Taverly",
+            "url": "https://taverly.dev/"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Taverly",
+            "url": "https://taverly.dev/",
+            "image": "https://taverly.dev/og-image.png",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Windows",
+            "description": "A desktop workspace that runs Claude, Codex, Grok Build, Google Antigravity and other Agent Client Protocol agents side by side, with delegation, worktrees, previews and explicit permissions."
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

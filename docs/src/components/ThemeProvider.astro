@@ -1,0 +1,17 @@
+---
+// Replaces Starlight's light/dark switch with the main site's three themes. Both read the same saved
+// choice, `taverly.theme`, so moving between taverly.dev and its docs keeps the theme. Inline to avoid a flash.
+---
+
+<script is:inline>
+  (() => {
+    let choice = null;
+    try {
+      choice = localStorage.getItem('taverly.theme');
+    } catch {}
+    const theme = choice === 'light' || choice === 'dark' || choice === 'midnight' ? choice : 'dark';
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+  })();
+</script>

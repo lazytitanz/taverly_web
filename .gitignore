@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-ssr
+.astro/
+
+# Local testing output: screenshots, reports and scratch files
+shots/
+verification/
+*.log
+.env*
+
+# Windows caches written by sandboxed tools that start without %SystemDrive%
+%SystemDrive%/

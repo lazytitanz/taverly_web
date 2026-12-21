@@ -1,0 +1,266 @@
+/*
+ * Taverly's three themes, mapped onto Starlight. The --tav-* values are copied from the main site's
+ * src/index.css; keep the two in step. Unlayered rules here win over Starlight's own layers.
+ */
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../../../src/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../../../src/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2') format('woff2');
+}
+
+:root,
+[data-theme='dark'] {
+  --tav-canvas: #181818;
+  --tav-surface: #202020;
+  --tav-inset: #1a1a1a;
+  --tav-raised: #2a2a2a;
+  --tav-selected: #2a2a2a;
+  --tav-ink: #eeeeee;
+  --tav-soft: #c2c2c2;
+  --tav-faint: #a0a0a0;
+  --tav-line: #343434;
+  --tav-line-strong: #4a4a4a;
+  --tav-control: #838383;
+  --tav-accent: #84b3ff;
+  --tav-accent-strong: #abcbff;
+  --tav-on-accent: #0a1d3d;
+  --tav-accent-wash: #21304a;
+  --tav-violet: #c0b0f5;
+  --tav-ok: #72cf98;
+  --tav-warn: #efb850;
+  --tav-bad: #ff9389;
+}
+
+[data-theme='midnight'] {
+  --tav-canvas: #040404;
+  --tav-surface: #000000;
+  --tav-inset: #181818;
+  --tav-raised: #0f0f0f;
+  --tav-selected: #1f1f1f;
+  --tav-ink: #f5f5f5;
+  --tav-soft: #bbbbbb;
+  --tav-faint: #8f8f8f;
+  --tav-line: #1b1b1b;
+  --tav-line-strong: #2a2a2a;
+  --tav-control: #696969;
+  --tav-accent: #50a2ff;
+  --tav-accent-strong: #85beff;
+  --tav-on-accent: #00142e;
+  --tav-accent-wash: #0b2340;
+  --tav-violet: #b3a4eb;
+  --tav-ok: #00d492;
+  --tav-warn: #f5b53d;
+  --tav-bad: #fa6265;
+}
+
+[data-theme='light'] {
+  --tav-canvas: #f3f3f3;
+  --tav-surface: #ffffff;
+  --tav-inset: #f6f6f6;
+  --tav-raised: #ffffff;
+  --tav-selected: #ffffff;
+  --tav-ink: #181818;
+  --tav-soft: #484848;
+  --tav-faint: #666666;
+  --tav-line: #e2e2e2;
+  --tav-line-strong: #cbcbcb;
+  --tav-control: #868686;
+  --tav-accent: #0a57c2;
+  --tav-accent-strong: #08459b;
+  --tav-on-accent: #ffffff;
+  --tav-accent-wash: #e9f1fc;
+  --tav-violet: #6b3fc0;
+  --tav-ok: #17703f;
+  --tav-warn: #8a5300;
+  --tav-bad: #b3261e;
+}
+
+:root,
+[data-theme] {
+  /* Starlight's grey ramp, darkest text to background, in each theme's own greys. */
+  --sl-color-white: var(--tav-ink);
+  --sl-color-gray-1: var(--tav-ink);
+  --sl-color-gray-2: var(--tav-soft);
+  --sl-color-gray-3: var(--tav-faint);
+  --sl-color-gray-4: var(--tav-control);
+  --sl-color-gray-5: var(--tav-line-strong);
+  --sl-color-gray-6: var(--tav-raised);
+  --sl-color-gray-7: var(--tav-inset);
+  --sl-color-black: var(--tav-canvas);
+
+  --sl-color-accent-low: var(--tav-accent-wash);
+  --sl-color-accent: var(--tav-accent);
+  --sl-color-accent-high: var(--tav-accent-strong);
+
+  /* Asides: note, tip, caution and danger use the site's status colours. */
+  --sl-color-blue: var(--tav-accent);
+  --sl-color-blue-high: var(--tav-accent);
+  --sl-color-blue-low: var(--tav-accent-wash);
+  --sl-color-purple: var(--tav-violet);
+  --sl-color-purple-high: var(--tav-violet);
+  --sl-color-purple-low: color-mix(in srgb, var(--tav-violet) 14%, var(--tav-canvas));
+  --sl-color-green: var(--tav-ok);
+  --sl-color-green-high: var(--tav-ok);
+  --sl-color-green-low: color-mix(in srgb, var(--tav-ok) 14%, var(--tav-canvas));
+  --sl-color-orange: var(--tav-warn);
+  --sl-color-orange-high: var(--tav-warn);
+  --sl-color-orange-low: color-mix(in srgb, var(--tav-warn) 14%, var(--tav-canvas));
+  --sl-color-red: var(--tav-bad);
+  --sl-color-red-high: var(--tav-bad);
+  --sl-color-red-low: color-mix(in srgb, var(--tav-bad) 14%, var(--tav-canvas));
+
+  --sl-color-text: var(--tav-soft);
+  --sl-color-text-accent: var(--tav-accent);
+  --sl-color-text-invert: var(--tav-on-accent);
+  --sl-color-bg: var(--tav-canvas);
+  --sl-color-bg-nav: var(--tav-canvas);
+  --sl-color-bg-sidebar: var(--tav-canvas);
+  --sl-color-bg-inline-code: var(--tav-raised);
+  --sl-color-bg-accent: var(--tav-accent);
+  --sl-color-hairline-light: var(--tav-line-strong);
+  --sl-color-hairline: var(--tav-line);
+  --sl-color-hairline-shade: var(--tav-line);
+
+  --sl-font: 'Atkinson Hyperlegible Next', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --sl-font-mono: 'Atkinson Hyperlegible Mono', 'Cascadia Code', ui-monospace, 'SF Mono', Consolas, monospace;
+  --sl-line-height: 1.7;
+}
+
+/* Starlight only knows light and dark; Midnight is a dark theme. */
+[data-theme='midnight'] .dark\:sl-hidden {
+  display: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--tav-accent) 30%, transparent);
+}
+
+/* Headings follow the site: heavy, tight and balanced. */
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1#_top {
+  color: var(--tav-ink);
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h1#_top {
+  letter-spacing: -0.034em;
+}
+.sl-markdown-content h2 {
+  font-size: var(--sl-text-2xl);
+}
+.sl-markdown-content h3 {
+  font-size: var(--sl-text-xl);
+}
+.sl-markdown-content p,
+.sl-markdown-content li {
+  text-wrap: pretty;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--tav-accent);
+  text-underline-offset: 0.2em;
+}
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  color: var(--tav-accent-strong);
+}
+
+.sl-markdown-content :not(pre) > code {
+  border: 1px solid var(--tav-line);
+  border-radius: 0.3rem;
+  padding: 0.1em 0.35em;
+  font-size: 0.875em;
+}
+
+.sl-markdown-content kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--tav-line-strong);
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+  background: var(--tav-surface);
+  color: var(--tav-ink);
+  font-family: var(--__sl-font);
+  font-size: 0.8125em;
+  text-align: center;
+}
+
+/* Tables: hairlines only, like the site's settings demos. */
+.sl-markdown-content table {
+  border-collapse: collapse;
+}
+.sl-markdown-content :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--tav-line);
+  padding: 0.6rem 1rem 0.6rem 0;
+}
+.sl-markdown-content th {
+  color: var(--tav-ink);
+  font-weight: 600;
+  background: transparent;
+}
+.sl-markdown-content tr:nth-child(2n) {
+  background: transparent;
+}
+
+/* Header and sidebar. There are no social links, so the divider Starlight draws after them goes too. */
+header.header .social-icons::after {
+  display: none;
+}
+header.header {
+  border-bottom-color: var(--tav-line);
+  background: color-mix(in srgb, var(--tav-canvas) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+.sidebar-pane {
+  border-inline-end-color: var(--tav-line);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+  background: var(--tav-accent-wash);
+  color: var(--tav-ink);
+  font-weight: 600;
+}
+.sidebar-content a {
+  border-radius: 0.375rem;
+}
+
+/* Search box and dialog */
+site-search button[data-open-modal] {
+  border-color: var(--tav-line-strong);
+  border-radius: 0.5rem;
+  background: var(--tav-surface);
+}
+
+/* Asides: a tinted panel with a coloured rule, like the app's status bars. */
+.starlight-aside {
+  border-radius: 0.5rem;
+}
+
+/* Previous and next links */
+.pagination-links a {
+  border-color: var(--tav-line);
+  border-radius: 0.75rem;
+  box-shadow: none;
+}
+.pagination-links a:hover {
+  border-color: var(--tav-line-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

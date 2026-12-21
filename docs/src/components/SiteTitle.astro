@@ -1,0 +1,50 @@
+---
+// "Taverly" goes back to the main site; "Docs" goes to the start of the docs.
+import logo from '../assets/taverly.png';
+const home = import.meta.env.BASE_URL;
+/** In development the main site runs on its own Vite server (npm run dev starts both). */
+const site = import.meta.env.DEV ? 'http://localhost:5173/' : '/';
+---
+
+<span class="site-title">
+  <a href={site} class="brand" aria-label="Taverly home">
+    <img src={logo.src} width="22" height="22" alt="" />
+    <span translate="no">Taverly</span>
+  </a>
+  <span class="divider" aria-hidden="true">/</span>
+  <a href={home} class="section">Docs</a>
+</span>
+
+<style>
+  .site-title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  a {
+    text-decoration: none;
+    border-radius: 0.25rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sl-color-white);
+    font-size: 17px;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+  }
+  .divider {
+    color: var(--sl-color-gray-5);
+  }
+  .section {
+    color: var(--sl-color-gray-2);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .section:hover {
+    color: var(--sl-color-white);
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+import { Moon, MoonStar, Sun } from '@lucide/astro';
+
+const themes = [
+  { id: 'light', label: 'Light', Icon: Sun },
+  { id: 'dark', label: 'Dark', Icon: Moon },
+  { id: 'midnight', label: 'Midnight', Icon: MoonStar },
+];
+---
+
+<taverly-theme-select>
+  <div class="segmented" role="group" aria-label="Theme">
+    {
+      themes.map(({ id, label, Icon }) => (
+        <button type="button" data-theme-id={id} aria-pressed="false" title={label}>
+          <Icon size={13} aria-hidden="true" />
+          <span class="sr-only">{label}</span>
+        </button>
+      ))
+    }
+  </div>
+</taverly-theme-select>
+
+<script>
+  type Theme = 'light' | 'dark' | 'midnight';
+  const KEY = 'taverly.theme';
+
+  function show(theme: Theme) {
+    document.querySelectorAll<HTMLButtonElement>('taverly-theme-select button').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.themeId === theme));
+    });
+  }
+
+  function choose(theme: Theme) {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, theme);
+    } catch {
+      /* Private mode: the choice lasts for this visit only. */
+    }
+    show(theme);
+  }
+
+  class TaverlyThemeSelect extends HTMLElement {
+    connectedCallback() {
+      const current = document.documentElement.dataset.theme;
+      show(current === 'light' || current === 'midnight' ? current : 'dark');
+      this.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+        button.addEventListener('click', () => choose(button.dataset.themeId as Theme));
+      });
+    }
+  }
+  customElements.define('taverly-theme-select', TaverlyThemeSelect);
+</script>
+
+<style>
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0.5rem;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--sl-color-white);
+  }
+  button[aria-pressed='true'] {
+    background: var(--tav-selected);
+    color: var(--sl-color-white);
+    box-shadow: inset 0 0 0 1px var(--sl-color-hairline-light);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 1px;
+  }
+</style>

@@ -1,0 +1,214 @@
+/* Demonstration stage: a fixed logical layout, scaled uniformly to its column. */
+/* The tray lifts every window off the page. Its tone is set per theme, away from the window's own. */
+.demo {
+  margin: 0;
+  min-width: 0;
+  padding: 8px 8px 0;
+  border: 1px solid var(--tray-line);
+  border-radius: 18px;
+  background: var(--tray);
+}
+@media (min-width: 640px) {
+  .demo {
+    padding: 12px 12px 0;
+    border-radius: 22px;
+  }
+}
+.stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.stage-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  contain: layout paint;
+}
+.demo figcaption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.demo figcaption p {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 639px) {
+  /* Room for four lines, so changing captions never move the page. */
+  .demo figcaption {
+    align-items: flex-start;
+    min-height: 100px;
+  }
+}
+.demo figcaption button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 84px;
+  height: 36px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: background-color 150ms;
+}
+.demo figcaption button:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.demo[data-paused] .stage * {
+  animation-play-state: paused !important;
+}
+.demo figcaption span {
+  display: inline-block;
+  margin-right: 8px;
+  border: 1px solid var(--tray-line);
+  border-radius: 4px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.stage-inner pre {
+  margin: 0;
+}
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.demo-pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 800ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 240ms;
+}
+.demo-pointer svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--ink);
+  stroke: var(--surface);
+  filter: drop-shadow(0 1px 1px #0005);
+}
+[data-aimed] {
+  animation: demo-hover 400ms 800ms both;
+}
+@keyframes demo-hover {
+  to {
+    filter: brightness(1.08);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-pointer {
+    display: none;
+  }
+  [data-aimed],
+  .caret,
+  .spinner,
+  .lamp[data-tone="live"] {
+    animation: none;
+  }
+}
+
+/* A file or folder pointed at in a message, sitting on the line like a word. */
+.file-mark {
+  position: relative;
+  padding: 1px 6px 1px 24px;
+  border-radius: 4px;
+  background: var(--accent-wash);
+  color: color-mix(in srgb, var(--accent) 45%, var(--ink));
+  white-space: nowrap;
+}
+.file-mark > svg {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+/* What is left of a limit. Colour appears only when there is little. */
+.allowance-track {
+  background-color: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.allowance-fill {
+  background-color: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+.allowance-fill[data-tone="low"] {
+  background-color: var(--warn);
+}
+
+:root,
+[data-theme="light"] {
+  --file-blue: #2a6fb8;
+  --file-red: #c0352f;
+  --file-cut: #ffffff;
+  --chart-grid: #ebebeb;
+  --chart-axis: #a8a8a8;
+  --series-claude: #d66919;
+  --series-codex: #25a37e;
+  --series-grok: #625f60;
+}
+[data-theme="dark"] {
+  --file-blue: #6ba8e8;
+  --file-red: #f07f78;
+  --file-cut: #14171a;
+  --chart-grid: #303030;
+  --chart-axis: #5c5c5c;
+  --series-claude: #cc5319;
+  --series-codex: #63a37a;
+  --series-grok: #d3d0d1;
+}
+[data-theme="midnight"] {
+  --file-blue: #6ba8e8;
+  --file-red: #f07f78;
+  --file-cut: #14171a;
+  --chart-grid: #1c1c1c;
+  --chart-axis: #444444;
+  --series-claude: #b8532a;
+  --series-codex: #50ab74;
+  --series-grok: #d7d3d4;
+}
