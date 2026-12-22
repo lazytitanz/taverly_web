@@ -1,0 +1,12 @@
+// Automatic update settings for the taverly.dev server, on top of Ubuntu's defaults (daily
+// security updates). Installed at /etc/apt/apt.conf.d/52taverly-unattended-upgrades.
+
+// Also update Caddy, which comes from its own repository. This adds to Ubuntu's list.
+Unattended-Upgrade::Origins-Pattern {
+	"origin=cloudsmith/caddy/stable,codename=any-version";
+};
+
+// Reboot at 09:00 server time (UTC), only when an installed update needs it.
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+Unattended-Upgrade::Automatic-Reboot-Time "09:00";
