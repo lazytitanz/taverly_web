@@ -12,14 +12,27 @@
 	header -Server
 }
 
+# Every site block writes to the same JSON access log. fail2ban reads it (see deploy/fail2ban),
+# so scanners and floods are caught whether they use HTTP, HTTPS, www or the bare IP.
+(access_log) {
+	log {
+		output file /var/log/caddy/taverly.log {
+			roll_size 50MiB
+			roll_keep 10
+		}
+	}
+}
+
 # All plain-HTTP requests, including ones to the bare IP, go to the HTTPS site.
 # Certificate renewals still work: Caddy answers its own challenge requests before this runs.
 http:// {
+	import access_log
 	import no_server_header
 	redir https://taverly.dev{uri} permanent
 }
 
 www.taverly.dev {
+	import access_log
 	import no_server_header
 	redir https://taverly.dev{uri} permanent
 }
@@ -29,12 +42,7 @@ taverly.dev {
 	root * /var/www/taverly/current
 	encode zstd gzip
 
-	log {
-		output file /var/log/caddy/taverly.log {
-			roll_size 20MiB
-			roll_keep 5
-		}
-	}
+	import access_log
 
 	# The same rules as public/_headers, which only Cloudflare Pages and Netlify read.
 	header {

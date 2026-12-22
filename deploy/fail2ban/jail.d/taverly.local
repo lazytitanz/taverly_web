@@ -1,0 +1,76 @@
+# fail2ban jails for the taverly.dev server. Installed at /etc/fail2ban/jail.d/taverly.local.
+# Read after the packaged jail.conf and jail.d/defaults-debian.conf, so these settings win.
+# The admin allowlist (ignoreip) is kept only on the server, in jail.d/zz-ignoreip.local.
+
+[DEFAULT]
+# Repeat offenders get longer bans: each new ban doubles the last, up to a week.
+bantime = 1h
+findtime = 10m
+maxretry = 5
+bantime.increment = true
+bantime.factor = 2
+bantime.maxtime = 1w
+
+# Bans go in fail2ban's own nftables table, which runs before ufw's rules.
+# The web jails and recidive ban from every port; they set protocol = tcp,udp so the ban
+# also blocks HTTP/3, which runs over UDP 443. (The protocol must be set on the jail itself:
+# the stock jail.conf passes each jail's protocol to the action, overriding anything set here.)
+banaction = nftables[type=multiport]
+banaction_allports = nftables[type=allports]
+
+
+# SSH: password logins are already off, so this mainly clears the brute-force noise.
+# "aggressive" also counts scanners that connect and drop before trying to log in.
+[sshd]
+enabled = true
+mode = aggressive
+backend = systemd
+journalmatch = _SYSTEMD_UNIT=ssh.service + _COMM=sshd + _COMM=sshd-session
+port = ssh
+maxretry = 5
+findtime = 10m
+bantime = 1h
+
+
+# Vulnerability scanners: requests for .env files, PHP shells, WordPress plugins and similar
+# paths that cannot exist on this static site. Banned from every port.
+[caddy-probes]
+enabled = true
+filter = caddy-probes
+backend = polling
+logpath = /var/log/caddy/taverly.log
+banaction = %(banaction_allports)s
+protocol = tcp,udp
+maxretry = 3
+findtime = 10m
+bantime = 1d
+
+
+# Request bursts: 500 or more requests from one IP within 30 seconds. A normal page view is
+# well under 40 requests, so this only catches scrapers and floods.
+# Within one burst the count is exact (tested: 499 passes, the 500th request is banned). If the
+# same IP bursts again soon after, fail2ban carries over an estimate of its earlier rate, so a
+# heavy repeat offender can be banned slightly sooner. It never makes the limit looser.
+[caddy-ratelimit]
+enabled = true
+filter = caddy-ratelimit
+backend = polling
+logpath = /var/log/caddy/taverly.log
+banaction = %(banaction_allports)s
+protocol = tcp,udp
+maxretry = 500
+findtime = 30s
+bantime = 10m
+# Keep 5 sample lines per offender rather than all 500, to save memory and database space.
+maxmatches = 5
+
+
+# IPs banned 5 times within a day by any jail are banned from every port for a week.
+[recidive]
+enabled = true
+logpath = /var/log/fail2ban.log
+banaction = %(banaction_allports)s
+protocol = tcp,udp
+maxretry = 5
+findtime = 1d
+bantime = 1w

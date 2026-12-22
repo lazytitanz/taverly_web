@@ -1,0 +1,5 @@
+# Installed at /etc/fail2ban/fail2ban.d/taverly.local.
+[Definition]
+# Keep ban history for 2 weeks (the default is 1 day), so repeat offenders still get longer
+# bans after a day has passed, and the week-long recidive bans survive a restart.
+dbpurgeage = 14d
