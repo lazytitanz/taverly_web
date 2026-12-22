@@ -9,7 +9,7 @@ type Topic = "providers" | WorkspaceTopic | ControlTopic;
 const tours: Record<Topic, [label: string, text: string]> = {
   providers: [
     "Providers",
-    "Taverly connects to the coding harnesses you already use, through their own CLIs and sign-ins. It adds no AI subscription of its own. Pick any connected model, and its reasoning level, per thread.",
+    "Taverly connects to the coding harnesses you already use, through their own CLIs and sign-ins. It adds no AI subscription of its own. Switch providers mid-thread, and Taverly shows exactly what context the new one was given.",
   ],
   agents: ["Subagents", "Follow agents from different providers as they work, open any one to read its conversation, and see which need you."],
   files: ["Files", "Browse the project, read and edit files in tabs, and see every change as a diff beside the conversation. Type @ and a file name in any message to point an agent at a file."],

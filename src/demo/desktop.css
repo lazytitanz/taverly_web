@@ -212,3 +212,23 @@
   --series-codex: #50ab74;
   --series-grok: #d7d3d4;
 }
+
+/* The handoff text opening under its marker: it unrolls downward from the toggle that opened it. */
+.unfold {
+  animation: unfold 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes unfold {
+  from {
+    clip-path: inset(0 0 100% 0 round 8px);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 8px);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unfold {
+    animation: none;
+  }
+}

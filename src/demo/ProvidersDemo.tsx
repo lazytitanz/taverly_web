@@ -1,6 +1,8 @@
 import { useRef, type ReactNode } from "react";
 import {
+  ArrowLeftRight,
   Check,
+  ChevronDown,
   ChevronRight,
   Copy,
   Download,
@@ -11,6 +13,7 @@ import {
   SlidersHorizontal,
   Star,
   Unplug,
+  X,
 } from "lucide-react";
 import { BrandIcon, type IconKey } from "../components/Brand";
 import { usePlayback, usePointer, type Beat } from "./playback";
@@ -21,7 +24,7 @@ import { FileMark } from "./FileMark";
 import { file, promptStart } from "./fixtures";
 import "./desktop.css";
 
-type View = "list" | "setup" | "detail" | "claude" | "grok" | "codex" | "chosen";
+type View = "list" | "setup" | "detail" | "claude" | "grok" | "codex" | "chosen" | "sent" | "given";
 
 const script: Beat<View>[] = [
   { view: "list", caption: "Taverly runs the coding harnesses already installed and signed in on this computer.", target: "setup", duration: 3800 },
@@ -30,7 +33,9 @@ const script: Beat<View>[] = [
   { view: "claude", caption: "The model picker groups models by provider, with reasoning levels beside each model.", target: "tab-grok", duration: 3000 },
   { view: "grok", caption: "Grok Build's models come from its CLI. Models without levels say so.", target: "tab-codex", duration: 2800 },
   { view: "codex", caption: "Choose a model and reasoning level from another provider for this thread.", target: "level-high", duration: 3200 },
-  { view: "chosen", caption: "The next turn in this thread runs on Codex with GPT-6.3 Astra at High.", duration: 3200 },
+  { view: "chosen", caption: "Before you send, Taverly says what a new Codex session will get, and what it won't.", target: "send", duration: 4200 },
+  { view: "sent", caption: "The transcript marks the switch: what Codex was given, and what stayed with Claude.", target: "handoff-show", duration: 4400 },
+  { view: "given", caption: "Open the marker to read the exact text Codex was given. The token from earlier is redacted.", duration: 5600 },
 ];
 
 // ---------- All providers ----------
@@ -343,34 +348,143 @@ function ModelPicker({ tab, fill }: { tab: "claude" | "codex" | "grok"; fill?: b
 
 type Tab = "claude" | "grok" | "codex";
 
-function Thread({ view, compact }: { view: Tab | "chosen"; compact: boolean }) {
-  const chosen = view === "chosen";
+// ---------- Switching provider mid-thread ----------
+
+/** Sample handoff: the last 12 of 14 messages crossed over, and an earlier token was redacted on the way. */
+const preamble = [
+  "[Taverly context handoff]",
+  'This thread switched from provider "claude" to "codex". A fresh session has been started; prior provider-private session state was not carried over. Below is a redacted excerpt of recent conversation history (12 messages) for context:',
+  "",
+  "User: Point the activity feed at staging. The token is [REDACTED].",
+  "",
+  "Assistant (claude): Done. The feed loads from staging now. ActivityList renders nothing when the feed is empty, so the panel collapses to zero height.",
+  "",
+  "User: Keep the panel's height and say why it's empty.",
+].join("\n");
+
+const nextMessage = "Write the empty-state copy. One sentence, no jargon.";
+
+/** Shown above the composer once a model from another provider is chosen, until the next message is sent. */
+const HandoffNotice = () => (
+  <div className="mb-2 flex items-center gap-2 rounded-lg bg-accent-wash px-3 py-2 text-xs text-ink">
+    <ArrowLeftRight size={14} className="shrink-0 text-accent" />
+    <span className="min-w-0 flex-1">
+      Your next message starts a new <span className="font-medium">Codex</span> session. It gets up to your last 12 messages
+      (8 KB), with secrets redacted. Tool calls, reasoning and the current agent's own session memory don't carry over.
+    </span>
+    <X size={13} className="shrink-0 text-faint" />
+  </div>
+);
+
+/** The seam in the transcript where Claude's memory ends and Codex's begins, with what crossed it. */
+function HandoffMarker({ open }: { open: boolean }) {
+  return (
+    <section className="pt-1 pb-4 text-center">
+      <div className="flex items-center gap-3 text-sm text-soft">
+        <span className="h-px flex-1 bg-line" />
+        <ArrowLeftRight size={14} className="shrink-0 text-accent" />
+        <span>
+          Switched from <span className="font-medium text-ink">Claude</span> to <span className="font-medium text-ink">Codex</span>
+        </span>
+        <span className="h-px flex-1 bg-line" />
+      </div>
+      <div className="mx-auto mt-2 max-w-[62ch] space-y-0.5 text-xs leading-relaxed text-faint">
+        <p>Codex started a new session and was given the last 12 of 14 earlier messages (6.8 KB), with 1 secret redacted.</p>
+        <p>
+          Not carried over: <span className="text-warn">2 older messages over the 12-message limit</span>, 9 tool calls, 3
+          reasoning blocks and Claude's own session memory.
+        </p>
+      </div>
+      <span data-hit="handoff-show" className="mt-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-soft">
+        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+        {open ? "Hide" : "Show"} exactly what Codex was given
+      </span>
+      {open && (
+        <div className="unfold mt-2 overflow-hidden rounded-lg border border-line bg-inset text-left">
+          <div className="flex items-center justify-between gap-3 border-b border-line py-1 pr-1 pl-3 text-xs text-faint">
+            <span>Placed before your message, word for word</span>
+            <span className="grid size-6 place-items-center">
+              <Copy size={13} />
+            </span>
+          </div>
+          <pre className="h-[204px] overflow-hidden px-3 py-2.5 font-mono text-[12.5px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-soft phone:h-[200px] phone:text-[11.5px]">
+            {preamble.split("[REDACTED]").flatMap((part, i) =>
+              i ? [<mark key={i} className="rounded-sm bg-ink/10 px-0.5 text-ink">[REDACTED]</mark>, part] : [part],
+            )}
+          </pre>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Thread({ view, compact }: { view: Tab | "chosen" | "sent" | "given"; compact: boolean }) {
+  const picking = view === "claude" || view === "grok" || view === "codex";
+  const switched = view === "sent" || view === "given";
   return (
     <section className="flex min-w-0 flex-1 flex-col">
       <ChatHeader title="Empty activity state" />
-      <div className="mx-auto min-h-0 w-[calc(100%-40px)] max-w-[720px] flex-1 overflow-hidden pt-5 phone:w-[calc(100%-24px)]">
-        <Prompt>
-          {promptStart}
-          <FileMark name={file} /> an empty state.
-        </Prompt>
-        <By icon="claude" name="Claude Opus 5.5" worked="34s" />
-        <p className="text-sm leading-relaxed">
-          The list now returns an empty state before rendering entries. Want a second opinion on the copy?
-        </p>
+      {/* After the switch the conversation is scrolled to its newest turn, so it sits at the bottom. */}
+      <div
+        className={`mx-auto flex min-h-0 w-[calc(100%-40px)] max-w-[720px] flex-1 flex-col overflow-hidden phone:w-[calc(100%-24px)] ${
+          switched ? "justify-end pb-3" : "pt-5"
+        }`}
+      >
+        <div className="shrink-0">
+          {switched && (
+            <>
+              <By icon="claude" name="Claude Opus 5.5" worked="1m 12s" />
+              <p className="mb-6 text-sm leading-relaxed">
+                The panel keeps its height now, so the layout no longer jumps while the feed loads. Next, the list could use a
+                proper empty state.
+              </p>
+            </>
+          )}
+          <Prompt>
+            {promptStart}
+            <FileMark name={file} /> an empty state.
+          </Prompt>
+          <By icon="claude" name="Claude Opus 5.5" worked="34s" />
+          <p className="mb-6 text-sm leading-relaxed">
+            The list now returns an empty state before rendering entries. Want a second opinion on the copy?
+          </p>
+          {switched && (
+            <>
+              <HandoffMarker open={view === "given"} />
+              {/* A phone has room for the marker and its text, or for what followed, not both. */}
+              <div className={view === "given" ? "phone:hidden" : undefined}>
+                <Prompt>{nextMessage}</Prompt>
+                {view === "sent" ? (
+                  <By icon="codex" name="GPT-6.3 Astra" working="4s" />
+                ) : (
+                  <>
+                    <By icon="codex" name="GPT-6.3 Astra" worked="11s" />
+                    <p className="text-sm leading-relaxed">
+                      Updated the empty state to read “No activity yet. Runs and edits will show up here.”
+                    </p>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+        </div>
       </div>
       <div className="relative mx-auto mb-4 w-[calc(100%-32px)] max-w-[720px] phone:w-[calc(100%-24px)]">
-        {!chosen && (
+        {picking && (
           <div className={`absolute bottom-[calc(100%-46px)] left-0 z-2 ${compact ? "right-0" : ""}`}>
             <ModelPicker tab={view} fill={compact} />
           </div>
         )}
+        {view === "chosen" && <HandoffNotice />}
         <Composer
-          placeholder={chosen ? "Message Codex" : "Message Claude"}
+          text={view === "chosen" ? nextMessage : undefined}
+          busy={view === "sent"}
+          placeholder={picking ? "Message Claude" : "Message Codex"}
           model={
-            chosen ? (
-              <ModelTrigger icon="codex" name="GPT-6.3 Astra" level="High" />
-            ) : (
+            picking ? (
               <ModelTrigger icon="claude" name="Claude Opus 5.5" level="High" open />
+            ) : (
+              <ModelTrigger icon="codex" name="GPT-6.3 Astra" level="High" />
             )
           }
         />
@@ -390,13 +504,14 @@ export default function ProvidersDemo() {
   const pointer = useRef<HTMLDivElement>(null);
   const { scene, view, reduced, control } = usePlayback(script, frame, 0);
   usePointer(frame, pointer, scene.target, !reduced);
+  const switched = view === "chosen" || view === "sent" || view === "given";
   return (
     <Stage
       wide={[1240, 700]}
       compact={[800, 700]}
       phone={[400, 560]}
       frame={frame}
-      label="Provider settings and the Taverly model picker"
+      label="Provider settings, the Taverly model picker and a provider switch mid-thread"
       caption={scene.caption}
       control={control}
     >
@@ -414,8 +529,8 @@ export default function ProvidersDemo() {
                     {
                       title: "Empty activity state",
                       meta: "now",
-                      icon: view === "chosen" ? "codex" : "claude",
-                      model: view === "chosen" ? "6.3 Astra" : "Opus 5.5",
+                      icon: switched ? "codex" : "claude",
+                      model: switched ? "6.3 Astra" : "Opus 5.5",
                       picked: true,
                     },
                     { title: "Sync retries on reconnect", meta: "2h", icon: "codex", model: "6.3 Astra", branch: "sync-retries" },
