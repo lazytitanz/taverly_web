@@ -20,7 +20,7 @@ const tours: Record<Topic, [label: string, text: string]> = {
   ],
   permissions: [
     "Permissions",
-    "Choose a permission mode per thread. Safe operations can go ahead on their own; sensitive ones still ask, showing exactly what will run.",
+    "Choose a permission mode per thread. Safe operations inside the project can go ahead on their own; everything else asks, showing exactly what will run. Modes decide what needs your approval. They don't sandbox the agent.",
   ],
   usage: ["Usage", "See what is left on each provider plan and when it resets, then the tokens behind it and what they would cost at API prices."],
 };

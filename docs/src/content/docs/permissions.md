@@ -5,17 +5,51 @@ description: Choose how much an agent may do without asking, and answer its requ
 
 Agents ask before doing things their harness considers sensitive, such as running commands or changing files outside the project. Each thread's **permission mode** decides which of those requests come to you.
 
+:::caution
+Permission modes decide what needs your approval. They don't sandbox agents, and neither do worktrees. See [What permission modes don't do](#what-permission-modes-dont-do).
+:::
+
 ## Permission modes
 
 | Mode | What happens |
 | --- | --- |
 | **Ask every time** | Agents pause for your answer whenever their harness asks for permission. |
-| **Auto-approve safe operations** | Reading, searching and known checks inside the project go ahead. Anything sensitive still asks. |
-| **Full access** | Operations go ahead without asking, where the provider supports it. Secrets always ask. |
+| **Auto-approve safe operations** | Reading, searching and editing files inside the thread's folder go ahead, as do a few read-only checks. Anything else still asks. |
+| **Full access** | Everything the harness asks about goes ahead without asking, where the harness supports this mode. Only requests for a secret from Taverly's vault still come to you. |
 
 A thread inherits its project's mode unless you choose another for it. Change it from the shield button in the composer.
 
 Not every harness supports every mode. If a harness doesn't support the mode you chose, it runs in the closest stricter one. Full access only takes effect once you've confirmed it.
+
+A subagent can't have more access than the thread that started it.
+
+### What counts as safe
+
+The thread's folder is the project folder, or the thread's [worktree](/docs/delegation/#worktrees) if it has one. Auto-approve lets these through without asking:
+
+- reading, listing and searching inside that folder
+- editing files inside that folder
+- read-only Git commands, such as `git status`, `git diff` and `git log`, and a TypeScript check (`tsc --noEmit`)
+
+Everything else asks, including:
+
+- running build or test scripts, since they run the project's own code
+- deleting or moving files
+- network commands and fetching from the web
+- anything that reaches outside the folder, including through a symlink
+- files that usually hold secrets, such as `.env` files and keys
+- commands that chain or pipe several commands together
+
+## What permission modes don't do
+
+Permission modes decide which requests come to you. They aren't a sandbox.
+
+- **Taverly only sees what a harness asks about.** Each harness decides what needs permission. Anything it does without asking, such as reading files it considers harmless, doesn't reach Taverly in any mode.
+- **Approved work runs as you.** Commands run on your computer with your user account's access to your files, the network and your other programs. Taverly doesn't add a separate account, a container or a network block.
+- **Full access removes the check.** It approves everything the harness asks about, including reaching outside the folder and reading `.env` files. Only requests for a secret from Taverly's vault still ask.
+- **Codex adds its own sandbox.** Codex is the only built-in harness with a sandbox of its own. Taverly sets its mode to match: `read-only` for Ask every time, `workspace-write` for Auto-approve and `agent-full-access` for Full access. Codex's documentation describes what each mode allows.
+
+To keep an agent away from something, don't rely on the folder boundary alone. Keep secrets out of the project, and use Ask every time when you want to see each request.
 
 ## Answering a request
 

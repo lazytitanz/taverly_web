@@ -28,8 +28,8 @@ const scripts: Record<ControlTopic, Beat[]> = {
 
 const MODES = [
   { id: "ask", name: "Ask every time", detail: "Agents pause for your answer whenever their harness asks for permission." },
-  { id: "auto", name: "Auto-approve safe operations", detail: "Reading, searching and known checks inside the project go ahead. Anything sensitive still asks." },
-  { id: "full", name: "Full access", detail: "Operations go ahead without asking, where the provider supports it. Secrets always ask." },
+  { id: "auto", name: "Auto-approve safe operations", detail: "Reading, searching and editing files inside the project go ahead, as do a few read-only checks. Anything else still asks." },
+  { id: "full", name: "Full access", detail: "Everything the harness asks about goes ahead, where it supports this mode. Requests for secrets still ask." },
 ];
 
 const command = "npm install --save-dev @testing-library/user-event";

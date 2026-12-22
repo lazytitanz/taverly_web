@@ -18,6 +18,16 @@ Subagents follow their thread's [permission mode](/docs/permissions/), so they s
 
 A subagent can share the project folder with its parent, or work in its own [Git worktree](https://git-scm.com/docs/git-worktree), a separate copy of the project on its own branch. Worktrees let several agents change the same files at once without getting in each other's way. You review and combine their changes afterwards.
 
+### What a worktree separates
+
+A worktree keeps agents' **file changes** apart. It isn't a security boundary.
+
+- **It's a separate checkout.** Taverly creates it in the project's `.taverly-worktrees` folder, on a new branch, from a commit. Uncommitted changes and ignored files, such as `.env` files and installed dependencies, aren't in it.
+- **It shares the repository.** History, branches and Git settings are shared with the main project folder. A Git command run in a worktree can change branches the other folders use.
+- **It sets the permission boundary.** For a thread in a worktree, Auto-approve treats only the worktree folder as inside. Reaching anywhere else asks, even the main project folder. See [What counts as safe](/docs/permissions/#what-counts-as-safe).
+- **It doesn't contain the agent.** Approved commands still run as you, with the same access to your computer and the network as anywhere else. See [What permission modes don't do](/docs/permissions/#what-permission-modes-dont-do).
+- **Taverly's tools aren't limited to it.** Agents can still use Taverly's [MCP tools](/docs/mcp-tools/), for example to list worktrees or read another thread's conversation.
+
 ## Follow the subagents
 
 When a turn starts subagents, the parent's message shows a card with their count and status. Open it to see the **Subagents** tab beside the conversation:
