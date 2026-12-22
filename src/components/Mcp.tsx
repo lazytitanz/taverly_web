@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { FolderTree, GitFork, Globe, KeyRound, MessagesSquare, Plug } from "lucide-react";
 import { BrandIcon, TaverlyMark, type IconKey } from "./Brand";
 import { SectionHead } from "./ui";
@@ -19,19 +20,30 @@ const TOOLS = [
   { Icon: Plug, name: "Servers you add", text: "Shared with every agent" },
 ];
 
-/** Curves joining evenly spaced rows to one point, stretched to fill the gap between two columns. */
-function Fan({ rows, out }: { rows: number; out?: boolean }) {
+/** Curves joining evenly spaced rows to one port, stretched to fill the gap. Lit curves are drawn last, on top. */
+function Fan({ rows, lit, out }: { rows: number; lit: number | "all"; out?: boolean }) {
+  const isLit = (i: number) => lit === "all" || lit === i;
+  const order = Array.from({ length: rows }, (_, i) => i).sort((a, b) => Number(isLit(a)) - Number(isLit(b)));
   return (
     <svg className="map-fan" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      {Array.from({ length: rows }, (_, i) => {
+      {order.map((i) => {
         const y = ((i + 0.5) / rows) * 100;
-        return <path key={i} d={out ? `M0 50 C55 50 45 ${y} 100 ${y}` : `M0 ${y} C55 ${y} 45 50 100 50`} />;
+        return (
+          <path
+            key={i}
+            data-lit={isLit(i) || undefined}
+            d={out ? `M0 50 C60 50 40 ${y} 100 ${y}` : `M0 ${y} C60 ${y} 40 50 100 50`}
+          />
+        );
       })}
     </svg>
   );
 }
 
 export function Mcp() {
+  /** The harness whose route is lit. Pointing at, focusing or tapping another one moves it; scrolling past does not. */
+  const [active, setActive] = useState(1);
+  const chosen = HARNESSES[active];
   return (
     <section id="mcp" aria-labelledby="mcp-title" className="border-t border-line py-20 lg:py-28">
       <div className="wrap">
@@ -49,33 +61,43 @@ export function Mcp() {
             <p className="map-machine-title">Your machine</p>
 
             <ul className="map-providers">
-              {HARNESSES.map((h) => (
-                <li key={h.name}>{h.provider}</li>
+              {HARNESSES.map((h, i) => (
+                <li key={h.name} data-lit={i === active || undefined}>
+                  {h.provider}
+                </li>
               ))}
             </ul>
             <div className="map-crossing" aria-hidden="true">
-              {HARNESSES.map((h) => (
-                <i key={h.name} />
+              {HARNESSES.map((h, i) => (
+                <i key={h.name} data-lit={i === active || undefined} />
               ))}
             </div>
 
             <ul className="map-harnesses">
-              {HARNESSES.map((h) => (
+              {HARNESSES.map((h, i) => (
                 <li key={h.name}>
-                  <BrandIcon icon={h.icon} size={22} />
-                  {h.name}
+                  <button
+                    type="button"
+                    aria-pressed={i === active}
+                    onClick={() => setActive(i)}
+                    onFocus={() => setActive(i)}
+                    onPointerMove={(e) => e.pointerType === "mouse" && setActive(i)}
+                  >
+                    <BrandIcon icon={h.icon} size={24} />
+                    {h.name}
+                  </button>
                 </li>
               ))}
             </ul>
 
-            <div className="map-link">
-              <Fan rows={HARNESSES.length} />
+            <div className="map-link map-link-in">
+              <Fan rows={HARNESSES.length} lit={active} />
               <abbr title="Agent Client Protocol">ACP</abbr>
             </div>
 
             <div className="map-hub">
-              <p className="flex items-center gap-2.5 text-xl font-semibold tracking-tight">
-                <TaverlyMark size={28} /> Taverly
+              <p className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
+                <TaverlyMark size={36} /> Taverly
               </p>
               <dl>
                 <div>
@@ -93,8 +115,8 @@ export function Mcp() {
               </dl>
             </div>
 
-            <div className="map-link">
-              <Fan rows={TOOLS.length} out />
+            <div className="map-link map-link-out">
+              <Fan rows={TOOLS.length} lit="all" out />
               <abbr title="Model Context Protocol">MCP</abbr>
             </div>
 
@@ -111,8 +133,9 @@ export function Mcp() {
             </ul>
           </div>
           <figcaption className="mt-5 max-w-[44rem] text-[15px] text-soft">
-            Each harness still sends prompts and code to its own model provider, using its own sign-in. MCP servers you
-            add may contact outside services too.
+            {chosen.icon === "custom" ? "Any other ACP agent" : chosen.name} still sends prompts and code to{" "}
+            {chosen.icon === "custom" ? "its own provider" : chosen.provider}, using its own sign-in. MCP servers you add
+            may contact outside services too.
           </figcaption>
         </figure>
       </div>

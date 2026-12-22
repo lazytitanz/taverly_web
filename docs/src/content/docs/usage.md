@@ -1,6 +1,6 @@
 ---
 title: Usage
-description: See what's left on each provider plan, the tokens behind it and what they would cost.
+description: See what's left on the plans that report it, the tokens behind it and what they would cost.
 ---
 
 **Settings → Usage** shows how much of each harness's plan you've used. It has three views.

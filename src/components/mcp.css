@@ -1,6 +1,7 @@
 /*
- * The connection map. Stacked by default; from 1152px it reads left to right, and the dashed lines
- * visibly leave the "Your machine" boundary, because model traffic does.
+ * The connection map. One harness's route is lit, from its provider through Taverly to every tool.
+ * Stacked by default; from 1152px it reads left to right, and the dashed lines visibly leave the
+ * "Your machine" boundary, because model traffic does.
  */
 .map {
   position: relative;
@@ -10,9 +11,9 @@
 .map-machine {
   position: absolute;
   inset: 92px 0 0;
-  border: 1px solid var(--tray-line);
+  border: 1px solid var(--line-strong);
   border-radius: 22px;
-  background: var(--tray);
+  background: color-mix(in srgb, var(--tray) 50%, var(--canvas));
 }
 .map > :not(.map-machine) {
   position: relative;
@@ -29,17 +30,20 @@
   order: 1;
   margin-bottom: 12px;
 }
+
+/* Stacked, only the lit harness's provider is named. */
 .map-providers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 14px;
   height: 28px;
-  overflow: hidden;
   font-size: 15px;
   color: var(--soft);
 }
-.map-providers li:last-child {
+.map-providers li {
   display: none;
+  transition: color 0.15s;
+}
+.map-providers li[data-lit] {
+  display: block;
+  color: var(--ink);
 }
 .map-crossing {
   height: 64px;
@@ -48,38 +52,58 @@
 .map-crossing i {
   display: none;
 }
-.map-crossing i:first-child {
+.map-crossing i[data-lit] {
   display: block;
   width: 0;
   height: 100%;
   margin-left: 24px;
-  border-left: 1.5px dashed var(--control);
+  border-left: 2px dashed var(--accent);
 }
+
 .map-harnesses,
 .map-link,
 .map-hub,
 .map-tools {
   order: 2;
 }
+
+/* Each side is one panel. The 1px gaps show its background, which draws the dividers in any column count. */
 .map-harnesses,
 .map-tools {
   display: grid;
-  gap: 8px;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--line);
 }
-.map-harnesses li,
+.map-harnesses button,
 .map-tools li {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
+  height: 100%;
   min-height: 52px;
-  padding: 8px 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  padding: 10px 16px;
   background: var(--surface);
   font-size: 15px;
+  text-align: left;
 }
-.map-harnesses li {
+.map-harnesses button {
   font-weight: 500;
+  color: var(--soft);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.map-harnesses button[aria-pressed='true'] {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+.map-harnesses button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 12px;
 }
 .map-tools li {
   color: var(--soft);
@@ -90,32 +114,48 @@
   font-weight: 600;
   color: var(--ink);
 }
+
+/* The protocol names are ports on Taverly's edge, where the lines plug in. */
 .map-link {
-  display: grid;
-  place-items: center;
-  height: 72px;
-  background: linear-gradient(var(--control), var(--control)) center / 1.5px 100% no-repeat;
+  z-index: 1;
+  height: 64px;
+  background: linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
 }
 .map-fan {
   display: none;
 }
 .map-link abbr {
-  position: relative;
-  padding: 2px 8px;
-  background: var(--tray);
-  font-size: 15px;
-  font-weight: 600;
+  position: absolute;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 28px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 650;
   text-decoration: none;
 }
+.map-link-in abbr {
+  bottom: -14px;
+}
+.map-link-out abbr {
+  top: -14px;
+}
+
 .map-hub {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 20px;
-  padding: 24px 20px;
-  border: 1.5px solid var(--control);
-  border-radius: 16px;
-  background: var(--surface);
+  padding: 36px 20px;
+  border: 1px solid var(--control);
+  border-radius: 20px;
+  background: var(--raised);
+  box-shadow: var(--lift);
 }
 .map-hub dl {
   display: grid;
@@ -123,7 +163,7 @@
 }
 .map-hub dl > div {
   border-top: 1px solid var(--line-strong);
-  padding-top: 14px;
+  padding-top: 16px;
 }
 .map-hub dt {
   display: flex;
@@ -149,13 +189,13 @@
 @media (min-width: 1152px) {
   .map {
     --body: 384px;
-    grid-template-columns: 116px 72px 204px minmax(72px, 1fr) 272px minmax(72px, 1fr) 272px;
+    grid-template-columns: 116px 60px 196px minmax(64px, 1fr) 290px minmax(64px, 1fr) 266px;
     grid-template-rows: 24px var(--body);
     row-gap: 16px;
     padding: 24px 24px 28px 0;
   }
   .map-machine {
-    inset: 0 0 0 152px;
+    inset: 0 0 0 146px;
   }
   .map > :not(.map-machine) {
     order: 0;
@@ -176,21 +216,23 @@
     grid-row: 2;
     height: var(--body);
   }
-  /* Rows share the height equally with no grid gap, so each curve meets the middle of its row. */
+  /* Rows share the height equally, so each line meets the middle of its row. */
   .map-providers,
   .map-crossing,
   .map-harnesses,
   .map-tools {
     display: grid;
     grid-auto-rows: 1fr;
-    gap: 0;
+  }
+  .map-providers,
+  .map-crossing {
     align-items: center;
   }
-  .map-providers li:last-child {
+  .map-providers li {
     display: block;
   }
   .map-crossing i,
-  .map-crossing i:first-child {
+  .map-crossing i[data-lit] {
     display: block;
     width: 100%;
     height: 0;
@@ -198,24 +240,49 @@
     border: 0;
     border-top: 1.5px dashed var(--control);
   }
-  .map-tools li {
-    min-height: 66px;
+  .map-crossing i[data-lit] {
+    border-top: 2px dashed var(--accent);
+  }
+  .map > .map-hub {
+    align-self: center;
+    height: auto;
+    padding: 32px 34px;
   }
   .map-link {
     background: none;
   }
+  .map-link abbr {
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+  }
+  .map-link-in abbr {
+    right: -28px;
+    left: auto;
+  }
+  .map-link-out abbr {
+    left: -28px;
+  }
+  /* Curves stop at the port's outer edge. */
   .map-fan {
     position: absolute;
-    inset: 0;
+    top: 0;
     display: block;
-    width: 100%;
+    width: calc(100% - 27px);
     height: 100%;
     overflow: visible;
+  }
+  .map-link-out .map-fan {
+    right: 0;
   }
   .map-fan path {
     fill: none;
     stroke: var(--control);
     stroke-width: 1.5;
     vector-effect: non-scaling-stroke;
+  }
+  .map-fan path[data-lit] {
+    stroke: var(--accent);
+    stroke-width: 2;
   }
 }

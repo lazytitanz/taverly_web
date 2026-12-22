@@ -1,4 +1,5 @@
 import { TaverlyMark } from './Brand';
+import { DOCS } from './Header';
 
 const NEEDS = [
   {
@@ -42,25 +43,37 @@ export function Availability() {
   );
 }
 
-const TRADEMARKS =
-  'Claude is a trademark of Anthropic, PBC. Codex is a trademark of OpenAI. Grok is a trademark of xAI. Google Antigravity and Gemini are trademarks of Google LLC. Cursor is a trademark of Anysphere, Inc.';
+/** Add Privacy, Terms and Contact here once those pages exist. */
+const LINKS = [
+  { href: DOCS, label: 'Documentation' },
+  { href: `${DOCS}availability/`, label: 'Requirements' },
+];
 
 export function Footer() {
   return (
-    <footer className="border-t border-line py-10">
-      <div className="wrap text-sm text-faint">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <span className="flex items-center gap-2 font-semibold text-ink">
-            <TaverlyMark size={18} />
-            Taverly
-          </span>
-          <span>Local-first. Built on the Agent Client Protocol and the Model Context Protocol.</span>
-        </div>
-        <div className="mt-8 grid gap-2 border-t border-line pt-6 text-xs leading-relaxed">
-          <p className="text-soft">© 2026 Taverly. All rights reserved.</p>
-          <p className="max-w-[96ch] text-pretty">
-            {TRADEMARKS} Taverly is not affiliated with or endorsed by any of these companies; their names are used only to
-            describe the tools Taverly works with.
+    <footer className="border-t border-line py-10 text-sm text-soft">
+      <div className="wrap">
+        <p className="flex items-center gap-2.5 text-base font-semibold text-ink">
+          <TaverlyMark size={24} />
+          Taverly
+        </p>
+        <p className="mt-3">Local-first. Built on ACP and MCP.</p>
+        <div className="mt-6 border-t border-line pt-4">
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-6">
+              {LINKS.map(({ href, label }) => (
+                <li key={href}>
+                  <a href={href} className="inline-block py-2 text-ink underline-offset-4 hover:underline">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p className="mt-2">© 2026 Taverly. All rights reserved.</p>
+          <p className="mt-3 max-w-[80ch] text-xs leading-relaxed text-pretty text-faint">
+            Taverly is independent of, and not endorsed by, the providers and projects named on this site. All third-party
+            trademarks and logos remain the property of their respective owners.
           </p>
         </div>
       </div>

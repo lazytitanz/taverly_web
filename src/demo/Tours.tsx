@@ -9,7 +9,7 @@ type Topic = "providers" | WorkspaceTopic | ControlTopic;
 const tours: Record<Topic, [label: string, text: string]> = {
   providers: [
     "Providers",
-    "Taverly connects to the coding harnesses you already use, through their own CLIs and sign-ins. It adds no AI subscription of its own. Switch providers mid-thread, and Taverly shows exactly what context the new one was given.",
+    "Move a conversation from Claude to Codex, and Taverly shows the exact text the new session was given and what stayed behind. It works with the coding harnesses you already use, through their own CLIs and sign-ins, and adds no AI subscription of its own.",
   ],
   agents: ["Subagents", "Follow agents from different providers as they work, open any one to read its conversation, and see which need you."],
   files: ["Files", "Browse the project, read and edit files in tabs, and see every change as a diff beside the conversation. Type @ and a file name in any message to point an agent at a file."],
@@ -22,11 +22,11 @@ const tours: Record<Topic, [label: string, text: string]> = {
     "Permissions",
     "Choose a permission mode per thread. Safe operations inside the project can go ahead on their own; everything else asks, showing exactly what will run. Modes decide what needs your approval. They don't sandbox the agent.",
   ],
-  usage: ["Usage", "See what is left on each provider plan and when it resets, then the tokens behind it and what they would cost at API prices."],
+  usage: ["Usage", "See what is left on the plans that report it and when they reset, then the tokens behind it and what they would cost at API prices."],
 };
 
 const sections: Record<Section, { title: string; topics: Topic[] }> = {
-  harnesses: { title: "Bring the agents you already use", topics: ["providers"] },
+  harnesses: { title: "Switch providers mid-thread, see exactly what carries over", topics: ["providers"] },
   workflows: { title: "Review the work where it happens", topics: ["files", "preview", "terminal", "agents"] },
   control: { title: "Approve what matters, see what it costs", topics: ["permissions", "usage"] },
 };
@@ -45,7 +45,8 @@ export function Tours({ section }: { section: Section }) {
     <section id={section} aria-labelledby={`${section}-title`} className="border-t border-line py-20 lg:py-28">
       <div className="wrap">
         <h2 id={`${section}-title`} className="title max-w-[22ch]">
-          {title}
+          {/* Hyphenated words stay on one line. */}
+          {title.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}
         </h2>
         {topics.length > 1 && (
           <ViewSwitch

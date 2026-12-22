@@ -28,8 +28,8 @@ export function Hero() {
             </a>
           </div>
           <p className="mt-6 max-w-[34rem] text-[15px] text-balance text-soft">
-            Uses the CLI sign-ins you already have, with no Taverly account. Projects and conversations are stored on your
-            machine.
+            Free, and open source soon. Uses the CLI sign-ins you already have, with no Taverly account. Projects and
+            conversations are stored on your machine.
           </p>
         </div>
 

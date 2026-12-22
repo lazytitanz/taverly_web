@@ -3,6 +3,7 @@ import { Tours } from "./demo/Tours";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Mcp } from "./components/Mcp";
+import { BuiltWith } from "./components/BuiltWith";
 import { Availability, Footer } from "./components/Availability";
 
 export function App() {
@@ -22,6 +23,7 @@ export function App() {
         <Tours section="workflows" />
         <Tours section="control" />
         <Mcp />
+        <BuiltWith />
         <Availability />
       </main>
       <Footer />

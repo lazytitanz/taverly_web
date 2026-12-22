@@ -24,19 +24,21 @@ import { FileMark } from "./FileMark";
 import { file, promptStart } from "./fixtures";
 import "./desktop.css";
 
-type View = "list" | "setup" | "detail" | "claude" | "grok" | "codex" | "chosen" | "sent" | "given";
+type View = "list" | "setup" | "detail" | "claude" | "codex" | "chosen" | "sent" | "given";
 
+/** Opens on the switch and what it hands over, then shows where the providers come from. */
 const script: Beat<View>[] = [
-  { view: "list", caption: "Taverly runs the coding harnesses already installed and signed in on this computer.", target: "setup", duration: 3800 },
-  { view: "setup", caption: "Setting up another takes two steps: install its official CLI, then sign in to your own account.", target: "nav-Claude", duration: 3800 },
-  { view: "detail", caption: "A provider's page has its account, its models and which of them the model picker offers.", duration: 4200 },
-  { view: "claude", caption: "The model picker groups models by provider, with reasoning levels beside each model.", target: "tab-grok", duration: 3000 },
-  { view: "grok", caption: "Grok Build's models come from its CLI. Models without levels say so.", target: "tab-codex", duration: 2800 },
+  { view: "claude", caption: "Partway through a thread with Claude, open the model picker to bring in another provider.", target: "tab-codex", duration: 3000 },
   { view: "codex", caption: "Choose a model and reasoning level from another provider for this thread.", target: "level-high", duration: 3200 },
   { view: "chosen", caption: "Before you send, Taverly says what a new Codex session will get, and what it won't.", target: "send", duration: 4200 },
   { view: "sent", caption: "The transcript marks the switch: what Codex was given, and what stayed with Claude.", target: "handoff-show", duration: 4400 },
   { view: "given", caption: "Open the marker to read the exact text Codex was given. The token from earlier is redacted.", duration: 5600 },
+  { view: "list", caption: "Taverly runs the coding harnesses already installed and signed in on this computer.", target: "setup", duration: 3800 },
+  { view: "setup", caption: "Setting up another takes two steps: install its official CLI, then sign in to your own account.", target: "nav-Claude", duration: 3800 },
+  { view: "detail", caption: "A provider's page has its account, its models and which of them the model picker offers.", duration: 4200 },
 ];
+/** What reduced motion rests on: the handoff marker, opened. */
+const STILL = script.findIndex((beat) => beat.view === "given");
 
 // ---------- All providers ----------
 
@@ -346,7 +348,7 @@ function ModelPicker({ tab, fill }: { tab: "claude" | "codex" | "grok"; fill?: b
   );
 }
 
-type Tab = "claude" | "grok" | "codex";
+type Tab = "claude" | "codex";
 
 // ---------- Switching provider mid-thread ----------
 
@@ -419,7 +421,7 @@ function HandoffMarker({ open }: { open: boolean }) {
 }
 
 function Thread({ view, compact }: { view: Tab | "chosen" | "sent" | "given"; compact: boolean }) {
-  const picking = view === "claude" || view === "grok" || view === "codex";
+  const picking = view === "claude" || view === "codex";
   const switched = view === "sent" || view === "given";
   return (
     <section className="flex min-w-0 flex-1 flex-col">
@@ -502,7 +504,7 @@ const pages = {
 export default function ProvidersDemo() {
   const frame = useRef<HTMLDivElement>(null);
   const pointer = useRef<HTMLDivElement>(null);
-  const { scene, view, reduced, control } = usePlayback(script, frame, 0);
+  const { scene, view, reduced, control } = usePlayback(script, frame, STILL);
   usePointer(frame, pointer, scene.target, !reduced);
   const switched = view === "chosen" || view === "sent" || view === "given";
   return (
@@ -511,7 +513,7 @@ export default function ProvidersDemo() {
       compact={[800, 700]}
       phone={[400, 560]}
       frame={frame}
-      label="Provider settings, the Taverly model picker and a provider switch mid-thread"
+      label="Switching provider mid-thread, what the new one is given, and provider settings"
       caption={scene.caption}
       control={control}
     >

@@ -21,15 +21,15 @@ import { Segmented } from './ui';
 
 const PRODUCT: { href: string; label: string; detail: string; icon: LucideIcon }[] = [
   { href: '#workspace', label: 'Workspace', detail: 'Watch one task move across three providers.', icon: AppWindow },
-  { href: '#harnesses', label: 'Harnesses', detail: 'Connect the CLIs you already sign in to.', icon: Plug },
+  { href: '#harnesses', label: 'Harnesses', detail: 'Switch between the CLIs you already use.', icon: Plug },
   { href: '#workflows', label: 'Workflows', detail: 'Files, browser, terminal and subagents.', icon: Workflow },
-  { href: '#control', label: 'Control', detail: 'Permission modes and what each plan has left.', icon: ShieldCheck },
+  { href: '#control', label: 'Control', detail: 'Permission modes and plan usage.', icon: ShieldCheck },
   { href: '#mcp', label: 'MCP', detail: 'One set of tools for every agent.', icon: Network },
   { href: '#availability', label: 'Availability', detail: 'Coming soon to Windows.', icon: CalendarClock },
 ];
 
 /** In development the docs run on their own Astro server (npm run dev starts both). */
-const DOCS = import.meta.env.DEV ? 'http://localhost:4321/docs/' : '/docs/';
+export const DOCS = import.meta.env.DEV ? 'http://localhost:4321/docs/' : '/docs/';
 
 const THEME_ICON = { light: Sun, dark: Moon, midnight: MoonStar };
 
