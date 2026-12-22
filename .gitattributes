@@ -1,0 +1,3 @@
+# Server config is copied to Linux as-is: always check it out with Unix line endings, even on
+# Windows. A carriage return would end up in fail2ban's patterns and stop them matching.
+deploy/** text eol=lf
