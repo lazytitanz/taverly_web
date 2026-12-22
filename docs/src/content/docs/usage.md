@@ -25,4 +25,27 @@ This is an estimate for comparison, not a bill. What you actually pay depends on
 
 Use **Export** to save the figures.
 
+## Why some providers show less
+
+Taverly works with each harness only through its official CLI. It never opens another app's sign-in or credential files, and never uses your sign-in to contact a provider itself. Checking whether you're signed in and reading your usage both go through the CLI too.
+
+So Taverly can only show limits that a harness's CLI shares. If a CLI doesn't share them, the Limits view says so rather than estimating.
+
+| Harness | Limits |
+| --- | --- |
+| Claude | Shown, as reported by Claude |
+| Codex | Shown, as reported by Codex |
+| Google Antigravity | Shown, as reported by its CLI |
+| Grok Build | Shown for subscriptions, as reported by its CLI. Not available with an API key. |
+| Cursor | Not shown. Cursor doesn't share your plan's limits with other apps. Check them in Cursor. |
+| Custom providers | Shown only if the harness reports them |
+
+## Use outside Taverly
+
+Tokens and Cost count the turns you run in Taverly. Work you do in a harness's own app or terminal isn't included.
+
+For Claude Code and Codex, you can include it: turn on **Include Claude Code and Codex use outside Taverly** under Tokens or Cost. Taverly then reads token counts from the history those tools keep on your computer. The setting names the folders it reads.
+
+It's off until you turn it on, and nothing is read while it's off. Turning it off again removes everything it brought in.
+
 See also [When a plan runs out](/docs/threads/#when-a-plan-runs-out).
