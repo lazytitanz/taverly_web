@@ -5,6 +5,8 @@ description: The tools Taverly gives every agent over the Model Context Protocol
 
 Taverly runs an MCP server that every connected agent can use, whatever its harness. These are the tools it offers. Agents call them; you don't need to.
 
+Reading and editing files and running commands stay with the harness itself. In **Settings → Built-in MCP** you can turn each group of tools below on or off, or stop offering Taverly's tools to threads at all.
+
 ## Delegation
 
 | Tool | What it does |
@@ -36,7 +38,7 @@ An agent can read and message its own thread and the subagents it started. Any o
 | `preview_open` | Opens a web address in the browser preview. |
 | `preview_navigate` | Changes a preview tab's address or width. |
 | `preview_status` | Lists the preview tabs the agent may see. |
-| `preview_snapshot` | Reads a page's title, headings, links, form fields and visible text. |
+| `preview_snapshot` | Reads a page's title, headings, links, form fields, buttons, visible text and console errors. Given a tab, it draws the page in a hidden browser. Given an address, it fetches the page without running its scripts. |
 | `preview_screenshot` | Takes a picture of a preview tab, with the page's console errors. |
 | `preview_close` | Closes a preview tab. |
 | `device_list` | Lists test devices. |
@@ -56,3 +58,7 @@ Agents can see and control the tabs their own thread opened. Other tabs ask you 
 | `request_secret` | Asks you for a secret by name. See [Secrets](/docs/permissions/#secrets). |
 
 The terminal isn't among these tools: agents can't use [your terminal](/docs/terminal/).
+
+## Servers you add
+
+Add other MCP servers once in **Settings → MCP Gateway**, including ones that need you to sign in. Taverly passes their tools on to every supported harness, so you don't set each server up in every CLI. These servers may contact outside services.
