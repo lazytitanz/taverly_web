@@ -14,7 +14,7 @@ description: Shortcuts for moving around Taverly.
 
 | Shortcut | Action |
 | --- | --- |
-| <kbd>@</kbd> | List files and folders to reference |
+| <kbd>@</kbd> | List files, folders, threads and more to reference |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Move through the file list |
 | <kbd>Enter</kbd> or <kbd>Tab</kbd> | Choose the file |
 | <kbd>Esc</kbd> | Close the file list |

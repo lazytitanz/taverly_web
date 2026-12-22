@@ -33,7 +33,9 @@ Redaction looks for common key formats, such as API keys, bearer tokens and GitH
 
 ## Point at a file with @
 
-Type `@` in any message box to list the project's files and folders, then keep typing to narrow it down.
+Type `@` in any message box to list the project's files and folders, then keep typing to narrow it down. The same list also offers Git changes, commits, other threads, terminal output and subagents.
+
+Mentioning another thread lets the agent read that conversation for this turn, with secrets redacted. See [Other conversations and previews](/docs/permissions/#other-conversations-and-previews).
 
 - <kbd>↑</kbd> and <kbd>↓</kbd> move, <kbd>Enter</kbd> or <kbd>Tab</kbd> chooses, and <kbd>Esc</kbd> closes the list.
 - Add a line range after the name to point at part of a file, for example `@api.ts:42-60`.

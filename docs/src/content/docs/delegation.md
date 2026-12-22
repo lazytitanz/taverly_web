@@ -26,7 +26,7 @@ A worktree keeps agents' **file changes** apart. It isn't a security boundary.
 - **It shares the repository.** History, branches and Git settings are shared with the main project folder. A Git command run in a worktree can change branches the other folders use.
 - **It sets the permission boundary.** For a thread in a worktree, Auto-approve treats only the worktree folder as inside. Reaching anywhere else asks, even the main project folder. See [What counts as safe](/docs/permissions/#what-counts-as-safe).
 - **It doesn't contain the agent.** Approved commands still run as you, with the same access to your computer and the network as anywhere else. See [What permission modes don't do](/docs/permissions/#what-permission-modes-dont-do).
-- **Taverly's tools aren't limited to it.** Agents can still use Taverly's [MCP tools](/docs/mcp-tools/), for example to list worktrees or read another thread's conversation.
+- **Taverly's tools aren't limited to it.** Agents can still use Taverly's [MCP tools](/docs/mcp-tools/), for example to list worktrees. Reading another thread's conversation asks you first. See [Other conversations and previews](/docs/permissions/#other-conversations-and-previews).
 
 ## Follow the subagents
 
