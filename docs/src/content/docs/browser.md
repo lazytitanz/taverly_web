@@ -14,7 +14,7 @@ The address bar and the page's tabs stay with the workspace.
 
 ## Check other widths
 
-Switch the preview between desktop, tablet and phone widths to see how the page responds.
+Switch the preview between desktop, tablet and mobile widths to see how the page responds.
 
 ## What agents can do
 

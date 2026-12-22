@@ -37,7 +37,7 @@ So Taverly can only show limits that a harness's CLI shares. If a CLI doesn't sh
 | Codex | Shown, as reported by Codex |
 | Google Antigravity | Shown, as reported by its CLI |
 | Grok Build | Shown for subscriptions, as reported by its CLI. Not available with an API key. |
-| Cursor | Not shown. Cursor doesn't share your plan's limits with other apps. Check them in Cursor. |
+| Cursor | Not shown. Cursor doesn't share your plan's limits with other apps. Check them in Cursor. Its CLI doesn't report tokens either, so Cursor turns aren't in Tokens or Cost. |
 | Custom providers | Shown only if the harness reports them |
 
 ## Use outside Taverly

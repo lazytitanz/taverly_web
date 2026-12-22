@@ -8,7 +8,7 @@ const NEEDS = [
   {
     term: 'The harnesses you already use',
     detail:
-      'The official CLI for each one, signed in to your own account: Google Antigravity, Claude, Codex, Grok Build or any other ACP agent.',
+      'The official CLI for each one, signed in to your own account: Google Antigravity, Claude, Codex, Grok Build, Cursor or any other ACP agent.',
   },
   {
     term: 'No Taverly account',

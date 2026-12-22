@@ -45,7 +45,7 @@ Mentioning another thread lets the agent read that conversation for this turn, w
 You can also use the **@** button above an open file, or **Reference in conversation** in the file list. If lines are selected, they're included.
 
 :::note
-A reference is the file's path, relative to the folder the agent works in. It points the agent at the file but doesn't give it any access the agent didn't already have.
+A file reference is the file's path, relative to the folder the agent works in. It points the agent at the file but doesn't give it any access the agent didn't already have. A terminal reference copies the terminal's output into your message.
 :::
 
 ## Write while an agent works

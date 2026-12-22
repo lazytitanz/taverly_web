@@ -3,7 +3,7 @@ title: Terminal
 description: Your own Windows shell, in a tab beside the conversation.
 ---
 
-Taverly's terminal runs real Windows shells in workspace tabs. It's yours alone: agents can't see it, read its output or type into it.
+Taverly's terminal runs real Windows shells in workspace tabs. It's yours alone: agents can't see it or type into it. They only see its output if you add it to a message with `@`.
 
 ## Open a terminal
 

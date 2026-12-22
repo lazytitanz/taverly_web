@@ -7,6 +7,7 @@ const HARNESSES: { icon: IconKey; name: string; provider: string }[] = [
   { icon: "antigravity", name: "Google Antigravity", provider: "Google" },
   { icon: "claude", name: "Claude", provider: "Anthropic" },
   { icon: "codex", name: "Codex", provider: "OpenAI" },
+  { icon: "cursor", name: "Cursor", provider: "Anysphere" },
   { icon: "grok", name: "Grok Build", provider: "xAI" },
   { icon: "custom", name: "Any ACP agent", provider: "Its own provider" },
 ];

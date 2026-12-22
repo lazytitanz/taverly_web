@@ -148,7 +148,7 @@
 
 @media (min-width: 1152px) {
   .map {
-    --body: 340px;
+    --body: 384px;
     grid-template-columns: 116px 72px 204px minmax(72px, 1fr) 272px minmax(72px, 1fr) 272px;
     grid-template-rows: 24px var(--body);
     row-gap: 16px;
