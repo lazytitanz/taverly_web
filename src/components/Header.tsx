@@ -1,35 +1,43 @@
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   AppWindow,
+  ArrowLeftRight,
   BookOpen,
-  CalendarClock,
   ChevronDown,
+  Files,
   Menu,
   Moon,
   MoonStar,
   Network,
-  Plug,
   ShieldCheck,
   Sun,
-  Workflow,
   X,
   type LucideIcon,
 } from 'lucide-react';
 import { THEMES, type Theme } from '../lib/theme';
-import { TaverlyMark } from './Brand';
+import { BrandIcon, TaverlyMark } from './Brand';
 import { Segmented } from './ui';
 
-const PRODUCT: { href: string; label: string; detail: string; icon: LucideIcon }[] = [
-  { href: '#workspace', label: 'Workspace', detail: 'Watch one task move across three providers.', icon: AppWindow },
-  { href: '#harnesses', label: 'Harnesses', detail: 'Switch between the CLIs you already use.', icon: Plug },
-  { href: '#workflows', label: 'Workflows', detail: 'Files, browser, terminal and subagents.', icon: Workflow },
-  { href: '#control', label: 'Control', detail: 'Permission modes and plan usage.', icon: ShieldCheck },
-  { href: '#mcp', label: 'MCP', detail: 'One set of tools for every agent.', icon: Network },
-  { href: '#availability', label: 'Availability', detail: 'Coming soon to Windows.', icon: CalendarClock },
+/** The menu's lead item, drawn with the marker Taverly puts in a thread after a switch. */
+const LEAD = { href: '#harnesses', label: 'Switch providers mid-thread', detail: 'See the exact text the next agent gets.' };
+
+const SECTIONS: { href: string; label: string; detail: string; icon: LucideIcon }[] = [
+  { href: '#workspace', label: 'Follow one task', detail: 'Watch it move across three providers.', icon: AppWindow },
+  { href: '#workflows', label: 'Review the work', detail: 'Files, browser, terminal and subagents.', icon: Files },
+  { href: '#control', label: 'Approve and track', detail: 'Permission modes and plan usage.', icon: ShieldCheck },
+  { href: '#mcp', label: 'Share tools', detail: 'Set up once, use from every agent.', icon: Network },
 ];
 
 /** In development the docs run on their own Astro server (npm run dev starts both). */
 export const DOCS = import.meta.env.DEV ? 'http://localhost:4321/docs/' : '/docs/';
+
+const GUIDES = [
+  { href: `${DOCS}connect-harnesses/`, label: 'Connect your harnesses' },
+  { href: `${DOCS}permissions/`, label: 'Permissions' },
+  { href: `${DOCS}delegation/`, label: 'Subagents and worktrees' },
+  { href: `${DOCS}mcp-tools/`, label: 'MCP tools' },
+  { href: `${DOCS}availability/`, label: 'Requirements' },
+];
 
 const THEME_ICON = { light: Sun, dark: Moon, midnight: MoonStar };
 
@@ -84,6 +92,10 @@ export function Header({ theme, onTheme }: { theme: Theme; onTheme: (t: Theme) =
     window.clearTimeout(closing.current);
     closing.current = window.setTimeout(() => setProduct(false), CLOSE_DELAY);
   };
+  const choose = () => {
+    hovered.current = false;
+    setProduct(false);
+  };
   const blur = (e: FocusEvent<HTMLDivElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setProduct(false);
   };
@@ -122,28 +134,55 @@ export function Header({ theme, onTheme }: { theme: Theme; onTheme: (t: Theme) =
                 </button>
                 {product && (
                   <div id="product-menu" className="appear absolute inset-x-0 top-full border-b border-line bg-canvas shadow-lift">
-                    <ul className="wrap grid grid-cols-3 gap-1 py-3 xl:grid-cols-6">
-                      {PRODUCT.map(({ href, label, detail, icon: Icon }) => (
-                        <li key={href} className="min-w-0">
-                          <a
-                            href={href}
-                            onClick={() => {
-                              hovered.current = false;
-                              setProduct(false);
-                            }}
-                            className="group flex h-full flex-col gap-3 rounded-lg p-4 transition-colors hover:bg-ink/5 focus-visible:bg-ink/5"
-                          >
-                            <span className="grid size-9 place-items-center rounded-md border border-line bg-surface text-soft transition-colors group-hover:border-line-strong group-hover:text-ink">
-                              <Icon size={18} aria-hidden="true" />
-                            </span>
-                            <span>
-                              <span className="block text-[15px] font-medium text-ink">{label}</span>
-                              <span className="mt-1 block text-sm text-pretty text-soft">{detail}</span>
-                            </span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="wrap grid grid-cols-[19rem_minmax(0,1fr)_auto] gap-x-8 py-7 xl:grid-cols-[22rem_minmax(0,1fr)_auto] xl:gap-x-12">
+                      <a
+                        href={LEAD.href}
+                        onClick={choose}
+                        className="group flex flex-col justify-between gap-6 rounded-xl border border-line-strong bg-surface p-5 transition-colors hover:border-accent"
+                      >
+                        <SwitchMarker />
+                        <span>
+                          <span className="block text-lg leading-snug font-semibold tracking-tight text-ink">{LEAD.label}</span>
+                          <span className="mt-1 block text-sm text-soft">{LEAD.detail}</span>
+                        </span>
+                      </a>
+                      <div>
+                        <h2 className="text-sm text-soft">On this page</h2>
+                        <ul className="-mx-3 mt-2 grid grid-cols-2 gap-1">
+                          {SECTIONS.map(({ href, label, detail, icon: Icon }) => (
+                            <li key={href}>
+                              <a
+                                href={href}
+                                onClick={choose}
+                                className="group flex h-full gap-3 rounded-lg p-3 transition-colors hover:bg-ink/5"
+                              >
+                                <Icon size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-soft transition-colors group-hover:text-accent" />
+                                <span>
+                                  <span className="block text-[15px] font-medium text-ink">{label}</span>
+                                  <span className="mt-0.5 block text-sm text-pretty text-soft">{detail}</span>
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="border-l border-line pl-8">
+                        <h2 className="text-sm text-soft">In the docs</h2>
+                        <ul className="mt-3">
+                          {GUIDES.map(({ href, label }) => (
+                            <li key={href}>
+                              <a
+                                href={href}
+                                onClick={choose}
+                                className="block py-1 text-[15px] whitespace-nowrap text-ink underline-offset-4 hover:underline"
+                              >
+                                {label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -156,6 +195,12 @@ export function Header({ theme, onTheme }: { theme: Theme; onTheme: (t: Theme) =
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <a
+            href="#availability"
+            className="mr-2 hidden rounded-md px-2.5 py-1.5 text-sm text-soft transition-colors hover:text-ink lg:block"
+          >
+            Coming soon to Windows
+          </a>
           <Segmented
             label="Theme"
             size="sm"
@@ -195,9 +240,9 @@ export function Header({ theme, onTheme }: { theme: Theme; onTheme: (t: Theme) =
         className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-line bg-canvas shadow-lift lg:hidden"
       >
         <div className="wrap py-3">
-          <h2 className="pt-1 pb-2 text-sm text-faint">Product</h2>
+          <h2 className="pt-1 pb-1 text-sm text-soft">On this page</h2>
           <ul className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-            {PRODUCT.map(({ href, label, icon: Icon }) => (
+            {[{ ...LEAD, icon: ArrowLeftRight }, ...SECTIONS].map(({ href, label, icon: Icon }) => (
               <li key={href}>
                 <a href={href} onClick={() => setOpen(false)} className="flex h-12 items-center gap-3 text-[17px] text-ink">
                   <Icon size={18} aria-hidden="true" className="text-soft" />
@@ -206,15 +251,31 @@ export function Header({ theme, onTheme }: { theme: Theme; onTheme: (t: Theme) =
               </li>
             ))}
           </ul>
-          <a
-            href={DOCS}
-            className="mt-2 flex h-12 items-center gap-3 border-t border-line pt-1 text-[17px] text-ink"
-          >
-            <BookOpen size={18} aria-hidden="true" className="text-soft" />
-            Docs
-          </a>
+          <div className="mt-2 border-t border-line pt-1">
+            <a href={DOCS} className="flex h-12 items-center gap-3 text-[17px] text-ink">
+              <BookOpen size={18} aria-hidden="true" className="text-soft" />
+              Docs
+            </a>
+            <a href="#availability" onClick={() => setOpen(false)} className="flex h-12 items-center text-[15px] text-soft">
+              Coming soon to Windows
+            </a>
+          </div>
         </div>
       </nav>
     </header>
+  );
+}
+
+function SwitchMarker() {
+  return (
+    <span aria-hidden="true" className="flex items-center gap-2.5 text-[13px] whitespace-nowrap text-soft">
+      <span className="h-px flex-1 bg-line-strong" />
+      <BrandIcon icon="claude" size={18} />
+      Claude
+      <ArrowLeftRight size={14} className="text-accent" />
+      <BrandIcon icon="codex" size={18} />
+      Codex
+      <span className="h-px flex-1 bg-line-strong" />
+    </span>
   );
 }
