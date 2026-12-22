@@ -31,6 +31,16 @@ Each harness has a page with three parts:
 - **Models:** every model the harness offers. Choose the default, and which models appear in the model picker.
 - **Installation:** the CLI's version, its ACP adapter and the command Taverly runs.
 
+## Updates
+
+Taverly checks once a day for newer versions of CLIs and adapters you installed with npm: Claude, its ACP adapter, Codex and Grok Build. When one is out, a yellow dot appears on the Settings button and beside the harness.
+
+On the harness's page, **Update** shows the exact npm command and runs it after you approve. **Skip this version** hides it until a newer one comes out.
+
+CLIs installed another way, such as Claude Code's own installer, update themselves and aren't checked. Neither are Cursor and Google Antigravity.
+
+Each check asks the public npm registry about those packages by name, without any account or machine details. Turn it off with **Check for CLI updates** at the bottom of the Providers page.
+
 :::tip
 Signing in to a harness's desktop or web app doesn't sign in its CLI. If a harness shows as not connected, sign in from its page in Taverly.
 :::
