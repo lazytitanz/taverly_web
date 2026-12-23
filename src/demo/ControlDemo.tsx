@@ -150,7 +150,8 @@ function Permissions({ view }: { view: string }) {
   );
 }
 
-export default function ControlDemo({ topic }: { topic: ControlTopic }) {
+/** `short` keeps the desktop layout in a narrow column too, where the phone one would be too tall. */
+export default function ControlDemo({ topic, short }: { topic: ControlTopic; short?: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
   const pointer = useRef<HTMLDivElement>(null);
   const { scene, view, reduced, control } = usePlayback(scripts[topic], frame, 0);
@@ -159,7 +160,7 @@ export default function ControlDemo({ topic }: { topic: ControlTopic }) {
     <Stage
       wide={[680, 640]}
       compact={[680, 640]}
-      phone={[400, 745]}
+      phone={short ? undefined : [400, 745]}
       frame={frame}
       label={topic === "permissions" ? "A permission request in a Taverly thread" : "Provider usage in Taverly settings"}
       caption={scene.caption}

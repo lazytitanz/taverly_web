@@ -11,3 +11,7 @@ verification/
 
 # Windows caches written by sandboxed tools that start without %SystemDrive%
 %SystemDrive%/
+
+# The real app for the landing page, built from Taverly's source by scripts/live.mjs
+public/live.html
+public/assets/live/

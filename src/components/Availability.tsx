@@ -4,8 +4,8 @@ import './line.css';
 
 const NEEDS = [
   {
-    term: 'Windows',
-    detail: 'The first release is for Windows. Taverly is being tested on it now.',
+    term: 'Windows first',
+    detail: 'Taverly is being tested on Windows now. Linux is in development, and macOS is planned for later.',
   },
   {
     term: 'The harnesses you already use',

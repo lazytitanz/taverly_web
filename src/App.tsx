@@ -4,6 +4,7 @@ import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Mcp } from "./components/Mcp";
 import { Handoff } from "./components/Handoff";
+import { Live } from "./components/Live";
 import { BuiltWith } from "./components/BuiltWith";
 import { Availability, Footer } from "./components/Availability";
 
@@ -22,6 +23,7 @@ export function App() {
         <Hero />
         <Handoff />
         <Workflows />
+        <Live />
         <Control />
         <Mcp />
         <BuiltWith />

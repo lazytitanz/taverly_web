@@ -66,6 +66,7 @@ if (args.has('--caddy')) {
 
 if (!args.has('--skip-build')) await run('npm', ['run', 'build']);
 if (!existsSync(resolve(root, 'dist/index.html'))) throw new Error('dist/ is missing; run the build first.');
+if (!existsSync(resolve(root, 'dist/live.html'))) throw new Error('dist/live.html is missing, so the live demonstrations would be blank. Build with the Taverly project next to this one.');
 
 let commit = 'local';
 try {

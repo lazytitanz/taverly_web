@@ -70,6 +70,8 @@
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   color: var(--ink);
 }
+.demo[data-paused] .stage *::before,
+.demo[data-paused] .stage *::after,
 .demo[data-paused] .stage * {
   animation-play-state: paused !important;
 }
@@ -111,6 +113,66 @@
   }
 }
 
+/* An agent at work, as the app draws it: a block tipping over onto its shadow. 72 units to the slot. */
+.box-loader {
+  --u: calc(14px / 72);
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: calc(72 * var(--u));
+  height: calc(72 * var(--u));
+}
+.box-loader::before {
+  content: '';
+  position: absolute;
+  top: calc(60 * var(--u));
+  left: calc(12 * var(--u));
+  width: calc(48 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.25;
+  animation: box-loader-shadow 0.5s linear infinite;
+}
+.box-loader::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(12 * var(--u));
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: currentColor;
+  animation: box-loader-tip 0.5s linear infinite;
+}
+@keyframes box-loader-tip {
+  17% {
+    border-bottom-right-radius: calc(3 * var(--u));
+  }
+  25% {
+    transform: translateY(calc(9 * var(--u))) rotate(22.5deg);
+  }
+  50% {
+    transform: translateY(calc(18 * var(--u))) scale(1, 0.9) rotate(45deg);
+    border-bottom-right-radius: calc(40 * var(--u));
+  }
+  75% {
+    transform: translateY(calc(9 * var(--u))) rotate(67.5deg);
+  }
+  100% {
+    transform: translateY(0) rotate(90deg);
+  }
+}
+@keyframes box-loader-shadow {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.2, 1);
+  }
+}
+
 .demo-pointer {
   position: absolute;
   left: 0;
@@ -146,6 +208,8 @@
   [data-aimed],
   .caret,
   .spinner,
+  .box-loader::before,
+  .box-loader::after,
   .lamp[data-tone="live"] {
     animation: none;
   }

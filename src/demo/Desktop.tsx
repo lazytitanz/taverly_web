@@ -221,11 +221,12 @@ export default function Desktop() {
                           model: "Opus 5.5",
                           picked: true,
                           busy: !settled(view),
+                          changed: [16, 0] as [number, number],
                           active: view === "delegate" ? 2 : view === "progress" || view === "child" ? 1 : 0,
                         },
                       ]),
                   { title: "Sync retries on reconnect", meta: "4m", icon: "codex", model: "6.3 Astra", branch: "sync-retries", busy: true },
-                  { title: "Release notes for 0.9", meta: "1d", icon: "antigravity", model: "Gemini 4 Neon" },
+                  { title: "Release notes for 0.9", meta: "1d", icon: "antigravity", model: "Gemini 4 Neon", changed: [24, 3] },
                 ]}
               />
             )}

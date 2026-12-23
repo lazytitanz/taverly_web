@@ -17,7 +17,6 @@ import {
   FolderTree,
   GitBranch,
   GitFork,
-  GitPullRequest,
   Globe,
   Link2,
   ListTree,
@@ -29,7 +28,6 @@ import {
   Plus,
   Save,
   Search,
-  Server,
   Settings,
   ShieldCheck,
   Square,
@@ -112,8 +110,9 @@ export interface SideThread {
   icon: IconKey;
   model: string;
   picked?: boolean;
-  /** What it is doing, when that matters more than where it runs. */
   busy?: boolean;
+  /** Lines changed so far. Shown at rest, when there is no branch to name. */
+  changed?: [added: number, removed: number];
   /** Subagents still working. */
   active?: number;
   branch?: string;
@@ -164,8 +163,19 @@ export function Sidebar({ threads }: { threads: SideThread[] }) {
             <p className={`mt-0.5 truncate ${thread.picked ? "font-semibold" : "font-medium text-soft"}`}>{thread.title}</p>
             <p className="mt-0.5 flex h-5 items-center gap-2 text-xs text-faint">
               <span className={`flex min-w-0 flex-1 items-center gap-1.5 ${thread.busy ? "text-accent" : ""}`}>
-                {thread.busy ? <span className="spinner shrink-0" /> : thread.branch ? <GitBranch size={13} className="shrink-0" /> : <Server size={13} className="shrink-0" />}
-                <span className="truncate">{thread.busy ? "Working" : (thread.branch ?? "This computer")}</span>
+                {thread.busy ? <span className="box-loader" /> : thread.branch && <GitBranch size={13} className="shrink-0" />}
+                {(thread.busy || thread.branch) && <span className="truncate">{thread.branch ?? "Working"}</span>}
+                {!thread.busy && thread.changed && (
+                  <>
+                    <FileDiff size={14} className="shrink-0" />
+                    {!thread.branch && (
+                      <span className="flex gap-1.5 tabular-nums">
+                        <span className="text-ok">+{thread.changed[0]}</span>
+                        <span className="text-bad">−{thread.changed[1]}</span>
+                      </span>
+                    )}
+                  </>
+                )}
               </span>
               {thread.active ? (
                 <span className="flex items-center gap-1 text-accent tabular-nums">
@@ -185,7 +195,7 @@ export function Sidebar({ threads }: { threads: SideThread[] }) {
           <Reading name="RAM" value="6.2" of="16 GB" part={39} />
         </div>
         <div className="flex items-center gap-1">
-          {[Settings, ChartNoAxesCombined, GitPullRequest].map((Icon, i) => (
+          {[Settings, ChartNoAxesCombined, GitBranch].map((Icon, i) => (
             <span key={i} className="grid size-9 place-items-center">
               <Icon size={16} />
             </span>
@@ -223,7 +233,7 @@ export function ChatHeader({
           </span>
         )}
         <FolderTree size={16} />
-        <GitPullRequest size={16} />
+        <GitBranch size={16} />
         <Globe size={16} />
         <span className="h-3.5 w-px bg-line-strong" />
         {beside ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}

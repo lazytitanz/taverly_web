@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "paths": {
+      "@app/*": ["../../Taverly/packages/web/src/*"],
+      "@taverly/shared": ["../../Taverly/packages/shared/src/index.ts"]
+    }
+  },
+  "include": [".", "../../Taverly/packages/web/src/lib/review/monaco-diff.d.ts"]
+}

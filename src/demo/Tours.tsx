@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import WorkspaceDemo, { type WorkspaceTopic } from "./WorkspaceDemo";
 import ControlDemo, { type ControlTopic } from "./ControlDemo";
 
@@ -25,8 +25,8 @@ const sections: Record<Section, { title: string; topics: Topic[] }> = {
   control: { title: "Approve what matters, see what it costs", topics: ["permissions", "usage"] },
 };
 
-function Demo({ topic }: { topic: Topic }) {
-  if (topic === "permissions" || topic === "usage") return <ControlDemo topic={topic} />;
+function Demo({ topic, short }: { topic: Topic; short?: boolean }) {
+  if (topic === "permissions" || topic === "usage") return <ControlDemo topic={topic} short={short} />;
   return <WorkspaceDemo topic={topic} />;
 }
 
@@ -62,54 +62,129 @@ export function Workflows() {
   );
 }
 
-/** A close-up beside its explanation. Each explanation is the tab for its own close-up. */
+/** Room to hold the section still while the page scrolls through its close-ups. */
+const holdQuery = "(min-width: 1024px) and (min-height: 640px)";
+
+/**
+ * Close-ups beside their explanations. Where a close-up fits the window, the section stays put while the page
+ * scrolls from one to the next, then lets go. The page's own scrolling does it, so wheel, keys, touch and the
+ * scrollbar all behave as usual. Elsewhere the close-ups simply follow one another.
+ */
 export function Control() {
   const { title, topics } = sections.control;
+  const [holds, setHolds] = useState(() => typeof matchMedia !== "undefined" && matchMedia(holdQuery).matches);
   const [index, setIndex] = useState(0);
+  const section = useRef<HTMLElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const topic = topics[index];
+
+  useEffect(() => {
+    const media = matchMedia(holdQuery);
+    const change = () => setHolds(media.matches);
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+
+  useEffect(() => {
+    if (!holds) return;
+    const follow = () => {
+      const box = section.current!.getBoundingClientRect();
+      const along = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight))) * topics.length;
+      const at = Math.min(topics.length - 1, Math.floor(along));
+      setIndex(at);
+      section.current!.style.setProperty("--along", String(along - at));
+    };
+    follow();
+    addEventListener("scroll", follow, { passive: true });
+    addEventListener("resize", follow);
+    return () => {
+      removeEventListener("scroll", follow);
+      removeEventListener("resize", follow);
+    };
+  }, [holds, topics.length]);
+
+  /** Goes to where the page shows this close-up, so scrolling carries on from there. */
+  const show = (i: number) => {
+    const box = section.current!.getBoundingClientRect();
+    const room = box.height - innerHeight;
+    const held = box.top <= 0 && -box.top <= room;
+    scrollTo({ top: scrollY + box.top + (room * (i + 0.15)) / topics.length, behavior: held ? "instant" : "auto" });
+  };
   const onKeyDown = (event: KeyboardEvent) => {
     const last = topics.length - 1;
     const next = { ArrowDown: index === last ? 0 : index + 1, ArrowUp: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    setIndex(next);
-    tabs.current[next]?.focus();
+    show(next);
+    tabs.current[next]?.focus({ preventScroll: true });
   };
-  return (
-    <section id="control" aria-labelledby="control-title" className="border-t border-line py-20 lg:py-28">
-      <div className="wrap grid grid-cols-1 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-x-20">
-        <div className="lg:order-2">
-          <h2 id="control-title" className="title">
+
+  if (!holds)
+    return (
+      <section ref={section} id="control" aria-labelledby="control-title" className="border-t border-line py-20 lg:py-28">
+        <div className="wrap">
+          <h2 id="control-title" className="title max-w-[18ch]">
             {title}
           </h2>
-          <div role="tablist" aria-orientation="vertical" aria-labelledby="control-title" onKeyDown={onKeyDown} className="mt-9">
-            {topics.map((item, i) => {
-              const on = i === index;
-              return (
-                <button
-                  key={item}
-                  ref={(el) => {
-                    tabs.current[i] = el;
-                  }}
-                  id={`control-${item}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  aria-controls="control-panel"
-                  tabIndex={on ? 0 : -1}
-                  onClick={() => setIndex(i)}
-                  className={`group block w-full border-l-[3px] py-3 pl-5 text-left transition-colors ${on ? "border-accent" : "border-line-strong hover:border-control"}`}
-                >
-                  <span className={`block text-lg font-semibold ${on ? "text-ink" : "text-soft group-hover:text-ink"}`}>{tours[item][0]}</span>
-                  <span className="mt-1 block text-pretty text-soft">{tours[item][1]}</span>
-                </button>
-              );
-            })}
-          </div>
+          {topics.map((item) => (
+            <div key={item} className="mt-10 max-w-[680px]">
+              <h3 className="text-lg font-semibold">{tours[item][0]}</h3>
+              <p className="mt-1 mb-6 text-pretty text-soft">{tours[item][1]}</p>
+              <Demo topic={item} />
+            </div>
+          ))}
         </div>
-        <div id="control-panel" role="tabpanel" aria-labelledby={`control-${topic}`}>
-          <Demo key={topic} topic={topic} />
+      </section>
+    );
+
+  return (
+    // Links here land where the section takes hold, under the page's 5rem of scroll padding.
+    <section ref={section} id="control" aria-labelledby="control-title" className="h-[190svh] scroll-mt-[-5rem] border-t border-line">
+      <div className="sticky top-0 flex h-svh items-center pt-14">
+        <div className="wrap grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-center gap-x-20">
+          <div className="order-2">
+            <h2 id="control-title" className="title">
+              {title}
+            </h2>
+            <div role="tablist" aria-orientation="vertical" aria-labelledby="control-title" onKeyDown={onKeyDown} className="mt-9">
+              {topics.map((item, i) => {
+                const on = i === index;
+                return (
+                  <button
+                    key={item}
+                    ref={(el) => {
+                      tabs.current[i] = el;
+                    }}
+                    id={`control-${item}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    aria-controls="control-panel"
+                    tabIndex={on ? 0 : -1}
+                    onClick={() => show(i)}
+                    className="group relative block w-full border-l-[3px] border-line-strong py-3 pl-5 text-left transition-colors hover:border-control"
+                  >
+                    {/* Fills as the page scrolls, so a section that stands still still answers. */}
+                    {on && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-y-0 -left-[3px] w-[3px] origin-top bg-accent"
+                        style={{ transform: "scaleY(calc(0.2 + 0.8 * var(--along, 0)))" }}
+                      />
+                    )}
+                    <span className={`block text-lg font-semibold ${on ? "text-ink" : "text-soft group-hover:text-ink"}`}>{tours[item][0]}</span>
+                    <span className="mt-1 block text-pretty text-soft">{tours[item][1]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {/* Never taller than the room under the header: the close-up is 680 by 640, with a caption below. */}
+          <div id="control-panel" role="tabpanel" aria-labelledby={`control-${topic}`} className="w-full max-w-[calc((100svh-10rem)*1.0625)]">
+            <div key={topic} className="appear">
+              <Demo topic={topic} short />
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -117,7 +192,7 @@ export function Control() {
 }
 
 /** A pill tab bar. The thumb slides to the chosen tab; arrows, Home and End move between tabs. */
-function ViewSwitch({
+export function ViewSwitch({
   label,
   ids,
   names,
