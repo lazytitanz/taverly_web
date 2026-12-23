@@ -230,21 +230,16 @@
     animation: pulse-lamp 1.4s ease-in-out infinite;
   }
 
-  /* A harness, as a letter on a tile tinted with its tone. */
-  .brand-mark {
-    display: inline-grid;
+  /* A harness's logo, filling the box it is given. */
+  .brand-icon {
+    display: inline-block;
     flex-shrink: 0;
-    place-items: center;
-    border-radius: 28%;
-    background: color-mix(in srgb, var(--tone) 15%, var(--surface));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 34%, transparent);
-    color: var(--tone);
-    font-family: var(--font-sans);
-    font-weight: 700;
-    font-style: normal;
-    line-height: 1;
-    letter-spacing: 0;
-    user-select: none;
+    line-height: 0;
+  }
+  .brand-icon > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   /* Unified diff rows. */
@@ -298,7 +293,7 @@
 /* Hero headline. */
 .hero-title {
   font-weight: 640;
-  font-size: clamp(2.35rem, 1.2rem + 5vw, 5.25rem);
+  font-size: clamp(1.9rem, 0.9rem + 5.4vw, 5.25rem);
   line-height: 1.04;
   letter-spacing: -0.042em;
   text-wrap: balance;

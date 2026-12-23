@@ -1,24 +1,28 @@
 /* Demonstration stage: a fixed logical layout, scaled uniformly to its column. */
-/* The tray lifts every window off the page. Its tone is set per theme, away from the window's own. */
 .demo {
   margin: 0;
   min-width: 0;
-  padding: 8px 8px 0;
-  border: 1px solid var(--tray-line);
-  border-radius: 18px;
-  background: var(--tray);
-}
-@media (min-width: 640px) {
-  .demo {
-    padding: 12px 12px 0;
-    border-radius: 22px;
-  }
 }
 .stage {
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--lift);
+}
+/* The stage draws the window's edge itself, so its corners stay true at any scale. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--control) 30%, var(--line-strong));
+  border-radius: inherit;
+  pointer-events: none;
+}
+.stage-inner > :first-child {
+  border-color: transparent;
+  border-radius: 0;
 }
 .stage-inner {
   position: absolute;
@@ -32,53 +36,46 @@
 }
 .demo figcaption {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 16px;
-  min-height: 56px;
-  padding: 8px 4px;
+  min-height: 52px;
+  padding-top: 12px;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 20px;
   color: var(--soft);
 }
+/* Narrow enough to stay left of the handoff line, with room kept for the longest caption. */
 .demo figcaption p {
-  flex: 1;
   min-width: 0;
+  max-width: 27rem;
 }
 @media (max-width: 639px) {
-  /* Room for four lines, so changing captions never move the page. */
   .demo figcaption {
-    align-items: flex-start;
-    min-height: 100px;
+    min-height: 92px;
   }
 }
 .demo figcaption button {
-  display: inline-flex;
+  display: grid;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 84px;
+  place-items: center;
+  width: 36px;
   height: 36px;
-  border: 1px solid var(--control);
+  margin-top: -6px;
   border-radius: 8px;
-  font-weight: 500;
-  color: var(--ink);
-  transition: background-color 150ms;
+  color: var(--soft);
+  transition: background-color 150ms, color 150ms;
 }
 .demo figcaption button:hover {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
 }
 .demo[data-paused] .stage * {
   animation-play-state: paused !important;
 }
 .demo figcaption span {
-  display: inline-block;
-  margin-right: 8px;
-  border: 1px solid var(--tray-line);
-  border-radius: 4px;
-  padding: 0 6px;
-  font-size: 12px;
-  color: var(--soft);
+  margin-right: 4px;
+  color: var(--faint);
 }
 
 .stage-inner pre {
@@ -213,22 +210,3 @@
   --series-grok: #d7d3d4;
 }
 
-/* The handoff text opening under its marker: it unrolls downward from the toggle that opened it. */
-.unfold {
-  animation: unfold 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-@keyframes unfold {
-  from {
-    clip-path: inset(0 0 100% 0 round 8px);
-    opacity: 0.4;
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 8px);
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .unfold {
-    animation: none;
-  }
-}

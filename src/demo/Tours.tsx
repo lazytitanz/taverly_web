@@ -1,16 +1,11 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import ProvidersDemo from "./ProvidersDemo";
 import WorkspaceDemo, { type WorkspaceTopic } from "./WorkspaceDemo";
 import ControlDemo, { type ControlTopic } from "./ControlDemo";
 
-type Section = "harnesses" | "workflows" | "control";
-type Topic = "providers" | WorkspaceTopic | ControlTopic;
+type Section = "workflows" | "control";
+type Topic = WorkspaceTopic | ControlTopic;
 
 const tours: Record<Topic, [label: string, text: string]> = {
-  providers: [
-    "Providers",
-    "Move a conversation from Claude to Codex, and Taverly shows the exact text the new session was given and what stayed behind. It works with the coding harnesses you already use, through their own CLIs and sign-ins, and adds no AI subscription of its own.",
-  ],
   agents: ["Subagents", "Follow agents from different providers as they work, open any one to read its conversation, and see which need you."],
   files: ["Files", "Browse the project, read and edit files in tabs, and see every change as a diff beside the conversation. Type @ and a file name in any message to point an agent at a file."],
   preview: ["Browser", "Open the running project in the integrated browser and check it at desktop, tablet and phone widths."],
@@ -26,43 +21,94 @@ const tours: Record<Topic, [label: string, text: string]> = {
 };
 
 const sections: Record<Section, { title: string; topics: Topic[] }> = {
-  harnesses: { title: "Switch providers mid-thread, see exactly what carries over", topics: ["providers"] },
   workflows: { title: "Review the work where it happens", topics: ["files", "preview", "terminal", "agents"] },
   control: { title: "Approve what matters, see what it costs", topics: ["permissions", "usage"] },
 };
 
 function Demo({ topic }: { topic: Topic }) {
-  if (topic === "providers") return <ProvidersDemo />;
   if (topic === "permissions" || topic === "usage") return <ControlDemo topic={topic} />;
   return <WorkspaceDemo topic={topic} />;
 }
 
-export function Tours({ section }: { section: Section }) {
-  const { title, topics } = sections[section];
+/** The tools of the workspace, one full window at a time. The handoff line ends inside it. */
+export function Workflows() {
+  const { title, topics } = sections.workflows;
   const [index, setIndex] = useState(0);
   const topic = topics[index];
   return (
-    <section id={section} aria-labelledby={`${section}-title`} className="border-t border-line py-20 lg:py-28">
+    <section id="workflows" aria-labelledby="workflows-title" className="border-t border-line py-20 lg:py-28">
       <div className="wrap">
-        <h2 id={`${section}-title`} className="title max-w-[22ch]">
-          {/* Hyphenated words stay on one line. */}
-          {title.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}
-        </h2>
-        {topics.length > 1 && (
+        <div className="relative">
+          <i className="line-rail" aria-hidden="true" />
+          <h2 id="workflows-title" className="title max-w-[18ch]">
+            {title}
+          </h2>
           <ViewSwitch
             label={`${title} demonstrations`}
-            ids={topics.map((item) => `${section}-${item}`)}
+            ids={topics.map((item) => `workflows-${item}`)}
             names={topics.map((item) => tours[item][0])}
             index={index}
             onChange={setIndex}
           />
-        )}
-        <div
-          id={`${section}-panel`}
-          role={topics.length > 1 ? "tabpanel" : undefined}
-          aria-labelledby={topics.length > 1 ? `${section}-${topic}` : undefined}
-        >
-          <p className="lede mt-5 mb-10">{tours[topic][1]}</p>
+          <div id="workflows-panel" role="tabpanel" aria-labelledby={`workflows-${topic}`}>
+            <p className="lede mt-5 mb-10 lg:min-h-[7.25rem] lg:max-w-[min(29rem,38%)] xl:max-w-[29rem]">{tours[topic][1]}</p>
+            <div className="relative z-1">
+              <Demo key={topic} topic={topic} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** A close-up beside its explanation. Each explanation is the tab for its own close-up. */
+export function Control() {
+  const { title, topics } = sections.control;
+  const [index, setIndex] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const topic = topics[index];
+  const onKeyDown = (event: KeyboardEvent) => {
+    const last = topics.length - 1;
+    const next = { ArrowDown: index === last ? 0 : index + 1, ArrowUp: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setIndex(next);
+    tabs.current[next]?.focus();
+  };
+  return (
+    <section id="control" aria-labelledby="control-title" className="border-t border-line py-20 lg:py-28">
+      <div className="wrap grid grid-cols-1 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-x-20">
+        <div className="lg:order-2">
+          <h2 id="control-title" className="title">
+            {title}
+          </h2>
+          <div role="tablist" aria-orientation="vertical" aria-labelledby="control-title" onKeyDown={onKeyDown} className="mt-9">
+            {topics.map((item, i) => {
+              const on = i === index;
+              return (
+                <button
+                  key={item}
+                  ref={(el) => {
+                    tabs.current[i] = el;
+                  }}
+                  id={`control-${item}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  aria-controls="control-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => setIndex(i)}
+                  className={`group block w-full border-l-[3px] py-3 pl-5 text-left transition-colors ${on ? "border-accent" : "border-line-strong hover:border-control"}`}
+                >
+                  <span className={`block text-lg font-semibold ${on ? "text-ink" : "text-soft group-hover:text-ink"}`}>{tours[item][0]}</span>
+                  <span className="mt-1 block text-pretty text-soft">{tours[item][1]}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div id="control-panel" role="tabpanel" aria-labelledby={`control-${topic}`}>
           <Demo key={topic} topic={topic} />
         </div>
       </div>

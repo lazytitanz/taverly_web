@@ -1,8 +1,9 @@
 import { useTheme } from "./lib/theme";
-import { Tours } from "./demo/Tours";
+import { Control, Workflows } from "./demo/Tours";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Mcp } from "./components/Mcp";
+import { Handoff } from "./components/Handoff";
 import { BuiltWith } from "./components/BuiltWith";
 import { Availability, Footer } from "./components/Availability";
 
@@ -19,9 +20,9 @@ export function App() {
       <Header theme={theme} onTheme={setTheme} />
       <main id="main">
         <Hero />
-        <Tours section="harnesses" />
-        <Tours section="workflows" />
-        <Tours section="control" />
+        <Handoff />
+        <Workflows />
+        <Control />
         <Mcp />
         <BuiltWith />
         <Availability />

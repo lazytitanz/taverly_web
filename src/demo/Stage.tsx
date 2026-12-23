@@ -62,12 +62,11 @@ export function Stage({
       </div>
       <figcaption>
         <p>
-          <span>Sample data</span> {caption}
+          <span>Sample data.</span> {caption}
         </p>
         {control && (
-          <button type="button" onClick={control.toggle} aria-label={`${control.paused ? "Play" : "Pause"} demonstration: ${label}`}>
-            {control.paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
-            {control.paused ? "Play" : "Pause"}
+          <button type="button" onClick={control.toggle} title={control.paused ? "Play" : "Pause"} aria-label={`${control.paused ? "Play" : "Pause"} demonstration: ${label}`}>
+            {control.paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
           </button>
         )}
       </figcaption>

@@ -1,0 +1,78 @@
+/*
+ * The handoff line outside its own section. From 1024px it leaves the hero's last word, passes behind the
+ * demonstration into the handoff section, enters the files window, and returns to end at the closing headline.
+ * --line-x is the centre of .thread's nodes, measured from the left of the page column.
+ */
+.line-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.line-row {
+  display: block;
+}
+.line-out,
+.line-in,
+.line-rail {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .line-word {
+    text-decoration: underline 0.07em var(--violet);
+    text-underline-offset: 0.16em;
+  }
+  .line-word[data-end] {
+    text-decoration-color: var(--accent);
+  }
+}
+
+@media (min-width: 1024px) {
+  .line-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 5rem;
+  }
+  .line-row {
+    --line-x: calc((100% - 5rem) * 5 / 12 + 5rem + 20px);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    width: calc(var(--line-x) + 1.5px);
+  }
+  .line-out,
+  .line-in {
+    position: relative;
+    display: block;
+  }
+  .line-out::before,
+  .line-in::before {
+    content: '';
+    position: absolute;
+    left: 0.16em;
+    right: 0;
+    border: 0 solid var(--violet);
+    border-right-width: 3px;
+  }
+  /* Far longer than the hero, which clips it at the section's edge. The demonstration covers its middle. */
+  .line-out::before {
+    top: 0.82em;
+    height: 200rem;
+    border-top-width: 3px;
+    border-top-right-radius: 44px;
+  }
+  .line-in::before {
+    bottom: 0.18em;
+    height: 17rem;
+    border-color: var(--accent);
+    border-bottom-width: 3px;
+    border-bottom-right-radius: 44px;
+    mask-image: linear-gradient(transparent, #000 9rem);
+  }
+  .line-rail {
+    position: absolute;
+    top: -7rem;
+    bottom: 10rem;
+    left: calc((100% - 5rem) * 5 / 12 + 5rem + 18.5px);
+    display: block;
+    width: 3px;
+    background: var(--accent);
+  }
+}

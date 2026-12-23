@@ -3,7 +3,7 @@ import { Check, CheckCheck, History, ShieldAlert, ShieldCheck, ShieldQuestionMar
 import { BrandIcon } from "../components/Brand";
 import { usePlayback, usePointer, type Beat } from "./playback";
 import { Pointer, Stage } from "./Stage";
-import { By, ChatHeader, Composer, Prompt, Tail, ToolRow } from "./parts";
+import { By, Composer, Prompt, Tail, ToolRow } from "./parts";
 import { Usage } from "./Usage";
 import { file } from "./fixtures";
 import "./desktop.css";
@@ -12,10 +12,10 @@ export type ControlTopic = "permissions" | "usage";
 
 const scripts: Record<ControlTopic, Beat[]> = {
   permissions: [
-    { view: "modes", caption: "Each thread has a permission mode. Pick how much may happen without asking.", target: "mode-auto", duration: 3200 },
-    { view: "auto", caption: "With safe operations auto-approved, reads and searches inside the project go ahead.", duration: 2800 },
     { view: "request", caption: "Anything sensitive still asks, showing the exact command and its risk.", target: "allow", duration: 4400 },
     { view: "approved", caption: "Allowed once: this command runs, and the next install asks again.", duration: 3000 },
+    { view: "modes", caption: "Each thread has a permission mode. Pick how much may happen without asking.", target: "mode-auto", duration: 3200 },
+    { view: "auto", caption: "With safe operations auto-approved, reads and searches inside the project go ahead.", duration: 2800 },
   ],
   usage: [
     { view: "limits", caption: "What is left of each plan, drawn to one scale, and when it comes back.", target: "view-tokens", duration: 4200 },
@@ -118,7 +118,6 @@ function Permissions({ view }: { view: string }) {
   const working = view !== "modes";
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-xl border border-line-strong bg-surface">
-      <ChatHeader title="Empty activity state" pad={false} />
       <div className="mx-auto w-[calc(100%-48px)] phone:w-[calc(100%-24px)] max-w-[700px] min-h-0 flex-1 overflow-hidden pt-6">
         <Prompt>Add a test that types into the activity filter, then run it.</Prompt>
         {working && <By icon="claude" name="Claude Opus 5.5" working={view === "auto" ? "4s" : view === "request" ? "9s" : "14s"} />}
@@ -154,21 +153,21 @@ function Permissions({ view }: { view: string }) {
 export default function ControlDemo({ topic }: { topic: ControlTopic }) {
   const frame = useRef<HTMLDivElement>(null);
   const pointer = useRef<HTMLDivElement>(null);
-  const { scene, view, reduced, control } = usePlayback(scripts[topic], frame, topic === "permissions" ? 2 : 0);
+  const { scene, view, reduced, control } = usePlayback(scripts[topic], frame, 0);
   usePointer(frame, pointer, scene.target, !reduced);
   return (
     <Stage
-      wide={topic === "permissions" ? [1000, 600] : [1240, 700]}
-      compact={topic === "permissions" ? [760, 640] : [800, 780]}
-      phone={topic === "permissions" ? [400, 640] : [400, 745]}
+      wide={[680, 640]}
+      compact={[680, 640]}
+      phone={[400, 745]}
       frame={frame}
       label={topic === "permissions" ? "A permission request in a Taverly thread" : "Provider usage in Taverly settings"}
       caption={scene.caption}
       control={control}
     >
-      {(compact, phone) => (
+      {(_, phone) => (
         <>
-          {topic === "permissions" ? <Permissions view={view} /> : <Usage view={view} compact={compact} width={phone ? phone - 34 : compact ? 734 : 910} />}
+          {topic === "permissions" ? <Permissions view={view} /> : <Usage view={view} compact width={phone ? phone - 34 : 614} />}
           <Pointer pointer={pointer} />
         </>
       )}

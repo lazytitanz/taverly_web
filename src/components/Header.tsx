@@ -19,9 +19,9 @@ import { BrandIcon, TaverlyMark } from './Brand';
 import { Segmented } from './ui';
 
 /** The menu's lead item, drawn with the marker Taverly puts in a thread after a switch. */
-const LEAD = { href: '#harnesses', label: 'Switch providers mid-thread', detail: 'See the exact text the next agent gets.' };
+export const LEAD = { href: '#harnesses', label: 'Switch providers mid-thread', detail: 'See the exact text the next agent gets.' };
 
-const SECTIONS: { href: string; label: string; detail: string; icon: LucideIcon }[] = [
+export const SECTIONS: { href: string; label: string; detail: string; icon: LucideIcon }[] = [
   { href: '#workspace', label: 'Follow one task', detail: 'Watch it move across three providers.', icon: AppWindow },
   { href: '#workflows', label: 'Review the work', detail: 'Files, browser, terminal and subagents.', icon: Files },
   { href: '#control', label: 'Approve and track', detail: 'Permission modes and plan usage.', icon: ShieldCheck },
@@ -31,7 +31,7 @@ const SECTIONS: { href: string; label: string; detail: string; icon: LucideIcon 
 /** In development the docs run on their own Astro server (npm run dev starts both). */
 export const DOCS = import.meta.env.DEV ? 'http://localhost:4321/docs/' : '/docs/';
 
-const GUIDES = [
+export const GUIDES = [
   { href: `${DOCS}connect-harnesses/`, label: 'Connect your harnesses' },
   { href: `${DOCS}permissions/`, label: 'Permissions' },
   { href: `${DOCS}delegation/`, label: 'Subagents and worktrees' },

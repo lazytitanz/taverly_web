@@ -29,16 +29,18 @@ type View = "mention" | "draft" | "reply" | "delegate" | "progress" | "child" | 
 
 const title = "Empty activity state";
 
+/** Opens with agents already at work, then loops round to how the thread began. */
 const script: Beat<View>[] = [
-  { view: "mention", caption: "Type @ and a file name to point an agent at a file in the project.", target: "mention", duration: 2800 },
-  { view: "draft", caption: "The file becomes part of the message.", target: "send", duration: 2800 },
-  { view: "reply", caption: "Claude plans the work and splits it between two harnesses.", duration: 2800 },
   { view: "delegate", caption: "Codex and Grok Build start independent subagents in their own worktrees.", target: "grok", duration: 3200 },
   { view: "progress", caption: "Live progress: Codex finishes while Grok Build is still working.", target: "grok", duration: 3000 },
   { view: "child", caption: "Inspect a subagent's own conversation without leaving the parent thread.", duration: 3400 },
   { view: "result", caption: "Results report back into the parent conversation automatically.", target: "changed", duration: 3600 },
   { view: "diff", caption: "Review the combined change in the workspace beside the conversation.", duration: 4200 },
+  { view: "mention", caption: "Type @ and a file name to point an agent at a file in the project.", target: "mention", duration: 2800 },
+  { view: "draft", caption: "The file becomes part of the message.", target: "send", duration: 2800 },
+  { view: "reply", caption: "Claude plans the work and splits it between two harnesses.", duration: 2800 },
 ];
+const STILL = script.findIndex((beat) => beat.view === "result");
 
 const drafting = (view: View) => view === "mention" || view === "draft";
 const settled = (view: View) => view === "result" || view === "diff";
@@ -180,7 +182,7 @@ function Workspace({ view, compact }: { view: View; compact: boolean }) {
 export default function Desktop() {
   const frame = useRef<HTMLDivElement>(null);
   const pointer = useRef<HTMLDivElement>(null);
-  const { scene, view, playing, reduced, control } = usePlayback(script, frame, 6);
+  const { scene, view, playing, reduced, control } = usePlayback(script, frame, STILL);
   const typed = useTyped(
     view === "mention" ? `${promptStart}@Act` : view === "draft" ? promptRest : "",
     playing,
@@ -192,7 +194,7 @@ export default function Desktop() {
   const split = !drafting(view) && view !== "reply";
   return (
     <Stage
-      wide={[1280, 680]}
+      wide={[1280, 590]}
       compact={[800, 720]}
       phone={[400, 560]}
       frame={frame}
@@ -222,7 +224,7 @@ export default function Desktop() {
                           active: view === "delegate" ? 2 : view === "progress" || view === "child" ? 1 : 0,
                         },
                       ]),
-                  { title: "Sync retries on reconnect", meta: "2h", icon: "codex", model: "6.3 Astra", branch: "sync-retries" },
+                  { title: "Sync retries on reconnect", meta: "4m", icon: "codex", model: "6.3 Astra", branch: "sync-retries", busy: true },
                   { title: "Release notes for 0.9", meta: "1d", icon: "antigravity", model: "Gemini 4 Neon" },
                 ]}
               />

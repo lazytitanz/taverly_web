@@ -287,8 +287,8 @@ export function Usage({ view, compact, width }: { view: string; compact: boolean
         </div>
         {!onLimits && (
           <div className="flex items-center gap-5 text-[13px] text-soft">
-            {["All providers", "All projects", "All models", "Direct and subagents"].map((name, i) => (
-              <span key={name} className={`flex items-center gap-1.5 ${i ? "phone:hidden" : ""}`}>
+            {["All providers", "All projects", "All models", "Direct and subagents"].slice(0, compact ? 2 : 4).map((name, i) => (
+              <span key={name} className={`flex items-center gap-1.5 whitespace-nowrap ${i ? "phone:hidden" : ""}`}>
                 {name} <ChevronDown size={13} className="text-faint" />
               </span>
             ))}

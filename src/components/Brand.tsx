@@ -1,20 +1,16 @@
-import type { CSSProperties } from 'react';
+import { useId } from 'react';
 import { Terminal } from 'lucide-react';
+import antigravity from '@lobehub/icons-static-svg/icons/antigravity-color.svg?raw';
+import claude from '@lobehub/icons-static-svg/icons/claude-color.svg?raw';
+import codex from '@lobehub/icons-static-svg/icons/codex-color.svg?raw';
+import cursor from '@lobehub/icons-static-svg/icons/cursor.svg?raw';
+import gemini from '@lobehub/icons-static-svg/icons/gemini-color.svg?raw';
+import grok from '@lobehub/icons-static-svg/icons/grok.svg?raw';
 
 export type IconKey = 'codex' | 'antigravity' | 'gemini' | 'claude' | 'grok' | 'cursor' | 'custom';
 
-/**
- * Third-party logos need each company's permission, so harnesses are drawn as Taverly's own letter tiles.
- * Names are always written nearby; the tint tells tiles with the same letter apart.
- */
-const MARKS: Record<Exclude<IconKey, 'custom'>, { letter: string; tone: string }> = {
-  claude: { letter: 'C', tone: 'var(--violet)' },
-  codex: { letter: 'C', tone: 'var(--accent)' },
-  cursor: { letter: 'C', tone: 'var(--warn)' },
-  grok: { letter: 'G', tone: 'var(--ink)' },
-  antigravity: { letter: 'A', tone: 'var(--ok)' },
-  gemini: { letter: 'G', tone: 'var(--ok)' },
-};
+/** The same vendor artwork as the desktop app. Grok and Cursor are one colour and follow the text. */
+const LOGOS: Record<Exclude<IconKey, 'custom'>, string> = { antigravity, claude, codex, cursor, gemini, grok };
 
 export function BrandIcon({
   icon,
@@ -28,6 +24,7 @@ export function BrandIcon({
   label?: string;
   className?: string;
 }) {
+  const uid = useId().replace(/\W/g, '');
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const };
   if (icon === 'custom') {
     return (
@@ -40,15 +37,15 @@ export function BrandIcon({
       </span>
     );
   }
-  const mark = MARKS[icon];
+  // Gradient and mask ids must be unique per instance, and <title> would add a stray tooltip.
+  const svg = LOGOS[icon].replace(/<title>.*?<\/title>/, '').replaceAll('_R_0_', uid);
   return (
     <span
-      className={`brand-mark ${className}`}
-      style={{ width: size, height: size, fontSize: size * 0.62, '--tone': mark.tone } as CSSProperties}
+      className={`brand-icon ${className}`}
+      style={{ width: size, height: size }}
       {...a11y}
-    >
-      {mark.letter}
-    </span>
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
   );
 }
 

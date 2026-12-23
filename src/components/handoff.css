@@ -1,0 +1,135 @@
+/*
+ * The handoff line. It enters at the section's top edge in Claude's violet, changes colour at the
+ * switch and leaves at the bottom in Codex's cobalt. Each row draws its own stretch.
+ */
+.thread {
+  --node: 40px;
+  --gutter: 64px;
+  --edge: 3.5rem;
+  display: flex;
+  flex-direction: column;
+}
+.thread > li {
+  position: relative;
+  padding: 0 0 3.5rem var(--gutter);
+}
+.thread > li:first-child {
+  padding-top: var(--edge);
+}
+.thread > li:last-child {
+  flex: 1;
+  padding-bottom: 5rem;
+}
+.thread > li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--node) / 2 - 1.5px);
+  width: 3px;
+  background: var(--line-colour);
+}
+.thread > li[data-by='claude'] {
+  --line-colour: var(--violet);
+  --ring: var(--violet);
+}
+.thread > li[data-by='switch'] {
+  --line-colour: linear-gradient(var(--violet) 48px, var(--accent) 280px);
+}
+.thread > li[data-by='codex'] {
+  --line-colour: var(--accent);
+  --ring: var(--accent);
+}
+.thread-node {
+  position: absolute;
+  left: 0;
+  width: var(--node);
+  height: var(--node);
+}
+.thread-agent {
+  display: grid;
+  place-items: center;
+  border-radius: 28%;
+  background: var(--raised);
+  box-shadow: 0 0 0 6px var(--canvas), inset 0 0 0 1.5px var(--ring);
+}
+.thread-switch {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--canvas);
+  box-shadow: 0 0 0 6px var(--canvas);
+}
+.thread-name {
+  padding-top: 7px;
+  color: var(--soft);
+}
+.thread-says {
+  margin-top: 0.5rem;
+  max-width: 34rem;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+/* Opens downward from its button. */
+.thread-given {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.thread-given[data-open] {
+  grid-template-rows: 1fr;
+}
+.thread-given > div {
+  overflow: hidden;
+}
+.thread-text {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--soft);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.thread-text mark {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+  .thread {
+    --edge: 7rem;
+  }
+  .thread > li:last-child {
+    padding-bottom: 7rem;
+  }
+}
+@media (max-width: 1023px) {
+  .thread > li:last-child {
+    --line-colour: linear-gradient(var(--accent) 50%, transparent);
+  }
+  .thread {
+    margin-top: 1.5rem;
+  }
+  /* Under the text rather than beside it, so the line fades in instead of starting at the section's edge. */
+  .thread > li:first-child {
+    --line-colour: linear-gradient(transparent, var(--violet) 3rem);
+  }
+}
+@media (max-width: 479px) {
+  .thread {
+    --gutter: 56px;
+  }
+}
