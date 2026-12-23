@@ -48,6 +48,12 @@ An agent can read and message its own thread and the subagents it started. Any o
 
 Agents can see and control the tabs their own thread opened. Other tabs ask you first. See [What agents can do](/docs/browser/#what-agents-can-do).
 
+## Review
+
+| Tool | What it does |
+| --- | --- |
+| `reply_to_review_comment` | Answers one of your [review comments](/docs/files/#discuss-a-comment) beside the code, during the turn it was sent in. It can't resolve or change comments. |
+
 ## Questions and secrets
 
 | Tool | What it does |

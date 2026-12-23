@@ -33,7 +33,7 @@ export default defineConfig({
       },
       sidebar: [
         { label: 'Start here', items: ['', 'availability', 'connect-harnesses'] },
-        { label: 'Working in Taverly', items: ['threads', 'delegation', 'files', 'browser', 'terminal'] },
+        { label: 'Working in Taverly', items: ['threads', 'delegation', 'files', 'git-history', 'browser', 'terminal'] },
         { label: 'Control', items: ['permissions', 'usage', 'backups'] },
         { label: 'Reference', items: ['harnesses', 'mcp-tools', 'shortcuts'] },
       ],

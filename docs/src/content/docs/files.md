@@ -21,6 +21,17 @@ When subagents work in their own worktrees, open the changed files from the pare
 
 The changed files listed under a reply open the **Review** tab. It shows what changed during one turn, or during all of them. You can search and filter the files, comment on lines, and send your comments back with **Request changes**. Marking files as reviewed is only for your own overview.
 
+### Discuss a comment
+
+A comment you've sent stays beside the code, and the agent can answer it there. **Reply** adds to the discussion. Your replies go out together, with any new comments, when you select **Send replies** or **Request changes**.
+
+- **You decide when it's done.** Select **Resolve** to put a comment away. Agents can't resolve comments, and nothing waits for you to do it.
+- **It opens again if its lines change,** or if Taverly can't tell whether they did. A comment on a whole file stays resolved, and the list shows that the file changed.
+- **Since your last request** in the menu at the top shows everything that changed after you sent your comments, whatever it was for. **Only its own turn** shows just the turn that answered.
+- **Lines an agent links to** are ones it says it changed. Taverly checks that the turn did change them, not that they solve what you asked.
+
+Select **open** at the bottom to see all comments. Not every agent answers comments one by one. If yours doesn't, its reply is in the conversation as usual.
+
 ## Revert changes
 
 In Review, you can revert a single change, whole files or a turn. Taverly shows you the result first, and changes nothing until you confirm.

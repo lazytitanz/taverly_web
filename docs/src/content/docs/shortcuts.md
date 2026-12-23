@@ -19,6 +19,16 @@ description: Shortcuts for moving around Taverly.
 | <kbd>Enter</kbd> or <kbd>Tab</kbd> | Choose the file |
 | <kbd>Esc</kbd> | Close the file list |
 
+## In Git history
+
+| Shortcut | Action |
+| --- | --- |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move through the commits |
+| <kbd>Enter</kbd> | Open the commit |
+| <kbd>/</kbd> | Search |
+| <kbd>Shift</kbd> <kbd>F10</kbd> | Open the commit's menu |
+| <kbd>Esc</kbd> | Go back |
+
 ## In a terminal
 
 | Shortcut | Action |
