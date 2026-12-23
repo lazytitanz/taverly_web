@@ -20,7 +20,7 @@ export default defineConfig({
       head: [
         { tag: 'link', attrs: { rel: 'icon', href: '/icon-192.png', type: 'image/png', sizes: '192x192' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
-        { tag: 'meta', attrs: { property: 'og:image', content: 'https://taverly.dev/og-image.png' } },
+        { tag: 'meta', attrs: { property: 'og:image', content: 'https://taverly.dev/og-image.png?v=2' } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
@@ -34,7 +34,7 @@ export default defineConfig({
       sidebar: [
         { label: 'Start here', items: ['', 'availability', 'connect-harnesses'] },
         { label: 'Working in Taverly', items: ['threads', 'delegation', 'files', 'browser', 'terminal'] },
-        { label: 'Control', items: ['permissions', 'usage'] },
+        { label: 'Control', items: ['permissions', 'usage', 'backups'] },
         { label: 'Reference', items: ['harnesses', 'mcp-tools', 'shortcuts'] },
       ],
       expressiveCode: {

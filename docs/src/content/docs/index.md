@@ -23,7 +23,7 @@ Taverly talks to each harness over the [Agent Client Protocol](https://agentclie
 
 In return, Taverly gives every agent the same set of tools over the [Model Context Protocol](https://modelcontextprotocol.io) (MCP): delegating to other agents, opening previews, asking you questions and requesting secrets. See [MCP tools](/docs/mcp-tools/).
 
-Your projects, threads and settings are stored on your computer.
+Your projects, threads and settings are stored on your computer, and [backed up](/docs/backups/) there every day.
 
 ## Next steps
 
